@@ -9126,6 +9126,152 @@ async function unlockCourseRegistration_(camp, subtype){
   renderCourseStage_(camp, subtype);
 }
 
+/* Xuất lớp CVTV: chỉ đọc dữ liệu đã lưu, không đổi đăng ký hoặc điểm. */
+const courseClassExportBusy_ = new Set();
+function courseClassExportCode_(value){ return String(value??'').normalize('NFKC').trim(); }
+function courseClassExportContext_(){
+  return JSON.stringify([currentMonth,session?.userId,session?.role,session?.trainerId,session?.region,courseSelectedCampaignId_.cvtv]);
+}
+function courseClassExportError_(code){ const error=new Error(code);error.code=code;return error; }
+function courseClassExportIndex_(entries){
+  const result=new Map();
+  for(const [raw,value] of entries){
+    const code=courseClassExportCode_(raw);
+    if(!code || result.has(code)) throw courseClassExportError_('INVALID_SOURCE');
+    result.set(code,value);
+  }
+  return result;
+}
+function courseClassExportScore_(value){
+  if(value===null || value===undefined || String(value).trim()==='') return null;
+  if(typeof value==='boolean') return String(value);
+  const n=Number(value);
+  return Number.isFinite(n)?n:String(value);
+}
+function courseClassExportDay_(value){
+  if(!value) return '';
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{timeZone:'Asia/Saigon'});
+}
+function courseClassExportRows_(registrations,scores,profiles,roster,trainers){
+  const regs=courseClassExportIndex_(Object.entries(registrations));
+  const points=courseClassExportIndex_(Object.entries(scores));
+  const pgsByCode=courseClassExportIndex_(profiles.filter(p=>p.brand==='OPPO').map(p=>[p.code,p]));
+  const rosterByCode=courseClassExportIndex_(roster.map(p=>[p.code,p]));
+  const byTrainer=new Map(trainers.map(t=>[String(t.id),t]));
+  const hasTheory=[...points.values()].some(s=>s && Object.prototype.hasOwnProperty.call(s,'theory'));
+  const hasConsult=[...points.values()].some(s=>s && Object.prototype.hasOwnProperty.call(s,'consult'));
+  const members=[...regs.entries()].filter(([,reg])=>reg?.status==='Tham gia');
+  let missingProfiles=0,scored=0;
+  const rows=members.map(([code,reg])=>{
+    const pg=pgsByCode.get(code),onoff=rosterByCode.get(code),person=pg||onoff||{};
+    const trainer=byTrainer.get(String(person.trainerId||''));
+    const sc=points.get(code)||{},total=courseClassExportScore_(sc.total);
+    if(typeof total==='number') scored++;
+    const name=String(pg?.name||onoff?.name||'');
+    const missing=!pg;
+    if(missing) missingProfiles++;
+    const row={
+      'STT':0,'Code':code,'Họ và tên':name,'Giới tính':String(pg?.gender||onoff?.gender||''),
+      'Shop':String(pg?.shop||onoff?.shop||''),'Kênh':String(pg?.channel||onoff?.channel||''),
+      'Trainer':String(trainer?.name||''),'Khu vực':String(trainer?.region||pg?.area||onoff?.area||''),
+      'Tỉnh':String(pg?.province||onoff?.province||''),
+      'Ngày vào làm':courseClassExportDay_(pg?.joinedAt||onoff?.joinedAt),
+      'Sao':pg?.star??null,'Thâm niên (tháng)':pg?.seniority??null,
+      'Trạng thái đăng ký':'Tham gia'
+    };
+    if(hasTheory) row['Điểm lý thuyết']=courseClassExportScore_(sc.theory);
+    if(hasConsult) row['Điểm tư vấn']=courseClassExportScore_(sc.consult);
+    row['Điểm cuối khoá']=total;
+    row['Xuất sắc']=sc.excellent===true?'Có':sc.excellent===false?'Không':'';
+    row['Note đăng ký']=String(reg.note||'');
+    row['Note đánh giá']=String(sc.note||'');
+    row['Đối soát thông tin']=missing ? (onoff?'Chưa có hồ sơ nhân sự hiện tại; thông tin từ On/Off.':'Không có hồ sơ nhân sự/On-Off hiện tại; giữ Code và điểm gốc.') : '';
+    return row;
+  });
+  rows.sort((a,b)=>a['Khu vực'].localeCompare(b['Khu vực'],'vi') || a.Trainer.localeCompare(b.Trainer,'vi')
+    || a['Họ và tên'].localeCompare(b['Họ và tên'],'vi') || a.Code.localeCompare(b.Code,'vi',{numeric:true}));
+  rows.forEach((row,i)=>row.STT=i+1);
+  return {rows,points,scored,missingProfiles};
+}
+function courseClassExportMarkup_(camp,subtype){
+  if(subtype!=='cvtv') return '';
+  return `<div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+    <button type="button" class="secondary" id="courseClassExportBtn">Xuất Excel học viên &amp; điểm</button>
+    <span id="courseClassExportMsg" class="section-desc" role="status" style="margin:0;"></span>
+    <p class="section-desc" style="margin:0;flex-basis:100%;">Xuất toàn bộ học viên đã chọn Tham gia, gồm học viên đã nghỉ; không phụ thuộc phân trang.</p>
+  </div>`;
+}
+function courseClassExportPendingScore_(body,points){
+  for(const input of body.querySelectorAll('.course-score-total,.course-score-excellent,.course-score-note')){
+    const score=points.get(courseClassExportCode_(input.getAttribute('data-code')))||{};
+    if(input.classList.contains('course-score-total')){
+      if(courseClassExportScore_(input.value)!==courseClassExportScore_(score.total)) return true;
+    }else if(input.classList.contains('course-score-excellent')){
+      if(input.checked!==(score.excellent===true)) return true;
+    }else if(input.value.trim()!==String(score.note||'').trim()) return true;
+  }
+  return false;
+}
+function bindCourseClassExport_(body,camp,subtype){
+  const button=body.querySelector('#courseClassExportBtn'),message=body.querySelector('#courseClassExportMsg');
+  if(subtype!=='cvtv'||!button) return;
+  button.addEventListener('click',async()=>{
+    if(button.disabled||courseClassExportBusy_.has(camp.id)||!session) return;
+    const context=courseClassExportContext_();
+    const active=()=>context===courseClassExportContext_() && courseSelectedCampaignId_.cvtv===camp.id && body.isConnected && button.isConnected;
+    courseClassExportBusy_.add(camp.id);button.disabled=true;
+    message.textContent='Đang tạo file Excel…';message.style.color='var(--muted)';
+    try{
+      const regKey='courseRegistrations:'+camp.id,scoreKey='courseScores:'+camp.id;
+      const keys=['campaigns',regKey,scoreKey,'pgs:'+currentMonth,'onoffRoster','config'];
+      const data=await dbGetMulti(keys);
+      if(!active()) return;
+      if(!keys.every(key=>Object.prototype.hasOwnProperty.call(data,key))) throw courseClassExportError_('READ_FAILED');
+      const fresh=Array.isArray(data.campaigns)?data.campaigns.find(c=>c.id===camp.id):null;
+      if(!fresh || fresh.group!=='noibo' || campaignSubtype(fresh)!=='cvtv' || fresh.month!==camp.month || (!fresh.locked&&!fresh.completed))
+        throw courseClassExportError_('CLASS_CHANGED');
+      const regs=data[regKey]??{},scores=data[scoreKey]??{},profiles=data['pgs:'+currentMonth]??[],roster=data.onoffRoster??[];
+      if(typeof regs!=='object'||Array.isArray(regs)||typeof scores!=='object'||Array.isArray(scores)
+          ||!Array.isArray(profiles)||!Array.isArray(roster)||!Array.isArray(data.config?.trainers)) throw courseClassExportError_('INVALID_SOURCE');
+      const result=courseClassExportRows_(regs,scores,profiles,roster,data.config.trainers);
+      if(!result.rows.length) throw courseClassExportError_('EMPTY_CLASS');
+      if(courseClassExportPendingScore_(body,result.points)) throw courseClassExportError_('PENDING_SCORE');
+      if(typeof XLSX==='undefined') throw courseClassExportError_('XLSX_UNAVAILABLE');
+      const lead=data.config.trainers.find(t=>String(t.id)===String(fresh.leadTrainerId));
+      const info=[['Thông tin lớp','Giá trị'],['Tên lớp',fresh.name||'CVTV'],['Tháng chiến dịch',fresh.month||''],
+        ['Trạng thái lớp',fresh.completed?'Đã hoàn thành':'Đang chấm điểm'],
+        ['Ngày bắt đầu',courseClassExportDay_(fresh.classDateFrom||fresh.classDate)],
+        ['Ngày kết thúc',courseClassExportDay_(fresh.classDateTo||fresh.classDateFrom||fresh.classDate)],
+        ['Địa điểm',fresh.classVenue||''],['Tỉnh tổ chức',fresh.classProvince||''],['Lead khoá',lead?.name||''],
+        ['Học viên đã chọn Tham gia',result.rows.length],['Đã nhập điểm cuối khoá',result.scored],
+        ['Chưa nhập điểm cuối khoá',result.rows.length-result.scored],['Chưa có hồ sơ nhân sự hiện tại',result.missingProfiles],
+        ['Thời điểm xuất',new Date().toLocaleString('vi-VN',{timeZone:'Asia/Saigon'})],
+        ['Cách đọc điểm','Ô trống là chưa nhập; số 0 là điểm 0 đã lưu. Giữ nguyên thang điểm gốc, không tự quy đổi.'],
+        ['Thông tin nhân sự','Tham chiếu hồ sơ nhân sự và On/Off hiện có; không phải ảnh chụp thông tin tại thời điểm học.'],
+        ['Phạm vi','Toàn bộ Code đã chọn Tham gia của lớp; giữ cả người đã OFF hoặc không còn hồ sơ hiện tại.']];
+      const book=XLSX.utils.book_new(),sheet=XLSX.utils.json_to_sheet(result.rows),meta=XLSX.utils.aoa_to_sheet(info);
+      const widths={'STT':6,'Code':15,'Họ và tên':28,'Shop':42,'Trainer':27,'Ngày vào làm':16,'Thâm niên (tháng)':20,'Trạng thái đăng ký':20,'Note đăng ký':36,'Note đánh giá':36,'Đối soát thông tin':68};
+      sheet['!cols']=Object.keys(result.rows[0]).map(key=>({wch:widths[key]||18}));
+      sheet['!autofilter']={ref:sheet['!ref']};meta['!cols']=[{wch:37},{wch:110}];
+      XLSX.utils.book_append_sheet(book,sheet,'Học viên và điểm');XLSX.utils.book_append_sheet(book,meta,'Thông tin lớp');
+      const safeName=String(fresh.name||'Lop_CVTV').normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,90)||'Lop_CVTV';
+      const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Saigon',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      if(!active()) return;
+      XLSX.writeFile(book,`CVTV_${safeName}_${day}.xlsx`,{bookType:'xlsx',compression:true});
+      message.textContent=`Đã tạo Excel ${result.rows.length} học viên.`;message.style.color='var(--green-ok)';
+    }catch(error){
+      const errors={EMPTY_CLASS:'Lớp chưa có học viên chọn Tham gia.',PENDING_SCORE:'Điểm trên màn hình chưa khớp dữ liệu đã lưu. Hãy chờ lưu xong hoặc tải lại lớp rồi xuất lại.',
+        CLASS_CHANGED:'Thông tin lớp đã thay đổi. Vui lòng mở lại lớp để xuất.',INVALID_SOURCE:'Dữ liệu lớp có thông tin trùng hoặc chưa hợp lệ. Chưa tạo file Excel.',
+        READ_FAILED:'Chưa đọc đủ dữ liệu lớp. Vui lòng thử lại.',XLSX_UNAVAILABLE:'Chưa tải được thư viện Excel. Vui lòng tải lại trang.'};
+      if(active()){message.textContent=errors[error.code]||'Không tạo được file Excel. Vui lòng tải lại lớp và thử lại.';message.style.color='var(--red)';}
+    }finally{
+      courseClassExportBusy_.delete(camp.id);
+      if(button.isConnected)button.disabled=false;
+    }
+  });
+}
+
 /* ===== GIAI ĐOẠN 2: CHẤM ĐIỂM (sau khi chốt) ===== */
 function renderCourseStageScoring_(body, camp, subtype){
   const lead = trainerOf(camp.leadTrainerId);
@@ -9143,6 +9289,7 @@ function renderCourseStageScoring_(body, camp, subtype){
       <div><strong>Lead khoá:</strong> ${lead?lead.name:'—'}</div>
       <div><strong>Số lượng học viên:</strong> ${candidates.length}</div>
     </div>
+    ${courseClassExportMarkup_(camp,subtype)}
     ${isAdmin()?`<div style="margin-top:10px;"><button class="secondary" id="courseUnlockBtn" type="button">↩ Quay Lại</button></div>`:''}
   </div>`;
 
@@ -9179,6 +9326,7 @@ function renderCourseStageScoring_(body, camp, subtype){
   body.innerHTML = html;
   if(totalItems>0) renderCourseScorePagination_(totalItems, camp, subtype);
   renderCourseSurveyResults_(camp, subtype);
+  bindCourseClassExport_(body,camp,subtype);
 
   const saveScore = async (code)=>{
     const totalEl = body.querySelector(`.course-score-total[data-code="${code}"]`);
@@ -9268,6 +9416,7 @@ function renderCourseStageComplete_(body, camp, subtype){
       <div><strong>Lead khoá:</strong> ${lead?lead.name:'—'}</div>
       <div><strong>Số lượng học viên:</strong> ${candidates.length}</div>
     </div>
+    ${courseClassExportMarkup_(camp,subtype)}
     ${canEditAgain?`<div style="margin-top:10px;"><button class="secondary" id="courseReopenBtn" type="button">✏️ Sửa lại (nếu có sai sót)</button></div>`:''}
   </div>`;
   html += `<table><thead><tr><th>STT</th><th>Code</th><th>Họ tên</th><th>Khu vực</th><th>Trainer</th><th>Điểm cuối khoá</th><th>⭐</th><th>Note</th></tr></thead><tbody>`;
@@ -9291,6 +9440,7 @@ function renderCourseStageComplete_(body, camp, subtype){
   body.innerHTML = html;
   if(totalItems>0) renderCourseCompletePagination_(totalItems, camp, subtype);
   renderCourseSurveyResults_(camp, subtype);
+  bindCourseClassExport_(body,camp,subtype);
   const reopenBtn = document.getElementById('courseReopenBtn');
   if(reopenBtn) reopenBtn.addEventListener('click', async ()=>{
     const ok = await showConfirm('Mở lại để chỉnh sửa điểm số? Khoá học sẽ quay về trạng thái "Chấm điểm" — bấm "Hoàn thành" lại sau khi sửa xong.');

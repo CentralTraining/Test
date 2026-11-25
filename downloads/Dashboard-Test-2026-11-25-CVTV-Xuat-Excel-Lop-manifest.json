@@ -1,0 +1,30 @@
+{
+  "version": "2026-11-25",
+  "repository": "CentralTraining/Test",
+  "files": [
+    {
+      "path": "downloads/Dashboard-Test-2026-11-25-CVTV-Xuat-Excel-Lop-README.txt",
+      "bytes": 1297,
+      "sha256": "9eaf5832b4d10ddcc35574861bf21eab2ad4b61b407e850e990bdc93b7723d20",
+      "git_blob_sha": "5c3bc7367a77c42937322d73583213e8a33dc887"
+    },
+    {
+      "path": "downloads/Dashboard-Test-2026-11-25-CVTV-Xuat-Excel-Lop-verification.json",
+      "bytes": 752,
+      "sha256": "beb6ee33eee67ec711fb9e46ff18adb76b66c64d324510a18fc8a58f5df78c14",
+      "git_blob_sha": "679e479bc6ea6efc4a33b0e081edf88c31cb2f76"
+    },
+    {
+      "path": "downloads/Dashboard-Test-2026-11-25-CVTV-Xuat-Excel-Lop.html",
+      "bytes": 2844432,
+      "sha256": "d1977adf4d59934c83e28faa6d58023739c3b3993b4f0844381e6f08d0457d55",
+      "git_blob_sha": "12c664588625bac61f7372c208fdaccaad30e72e"
+    },
+    {
+      "path": "index.html",
+      "bytes": 2844432,
+      "sha256": "d1977adf4d59934c83e28faa6d58023739c3b3993b4f0844381e6f08d0457d55",
+      "git_blob_sha": "12c664588625bac61f7372c208fdaccaad30e72e"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": "2026-11-25",
+  "environment": "Test",
+  "passed": true,
+  "feature": "CVTV class participants and scores Excel export",
+  "roles": [
+    "admin",
+    "trainer",
+    "viewer"
+  ],
+  "widths": [
+    1440,
+    390,
+    320
+  ],
+  "scoring_and_completed_stages": true,
+  "all_registered_participants_not_current_page_only": true,
+  "off_and_missing_profiles_retained": true,
+  "score_zero_missing_and_original_scale_preserved": true,
+  "fresh_saved_data_used": true,
+  "pending_scores_and_failed_reads_block_export": true,
+  "account_and_class_context_rechecked": true,
+  "xlsx_downloads_and_readbacks": 11,
+  "registration_and_pgs3sao_rules_unchanged": true,
+  "tests_use_synthetic_data": true,
+  "actual_business_writes_for_testing": 0
+}
