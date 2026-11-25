@@ -1,0 +1,30 @@
+{
+  "repository": "CentralTraining/Test",
+  "version": "2026-11-25",
+  "files": [
+    {
+      "path": "downloads/Dashboard-Test-2026-11-25-CVTV-Trang-Thai-Mac-Dinh-README.txt",
+      "bytes": 1177,
+      "sha256": "c0864055c7a49fd46c836eb2aa6458fd28b2aa1070bd10746a497842b25123df",
+      "git_blob_sha": "1193e2847c883b7109be0c5cdc8d663e1ac387ac"
+    },
+    {
+      "path": "downloads/Dashboard-Test-2026-11-25-CVTV-Trang-Thai-Mac-Dinh-verification.json",
+      "bytes": 877,
+      "sha256": "b48d202253ddfc5d7db787bdc41f52b05d41401cdbbbf7c4bf456813a7e755af",
+      "git_blob_sha": "ab5f78fa6dcbada40ce06042943fcbaf67386f0e"
+    },
+    {
+      "path": "downloads/Dashboard-Test-2026-11-25-CVTV-Trang-Thai-Mac-Dinh.html",
+      "bytes": 2833432,
+      "sha256": "4e748a73c075542f9eaf55b0c3006c99c6930951a1c60160de4c9d164ee55210",
+      "git_blob_sha": "ca0714accddd2f1d0e5c0a24c4b2255cf9d703ba"
+    },
+    {
+      "path": "index.html",
+      "bytes": 2833432,
+      "sha256": "4e748a73c075542f9eaf55b0c3006c99c6930951a1c60160de4c9d164ee55210",
+      "git_blob_sha": "ca0714accddd2f1d0e5c0a24c4b2255cf9d703ba"
+    }
+  ]
+}

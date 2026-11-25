@@ -1,0 +1,30 @@
+{
+  "version": "2026-11-25",
+  "environment": "Test",
+  "passed": true,
+  "feature": "CVTV default non-participation for previously trained PGs",
+  "roles": [
+    "admin",
+    "trainer",
+    "viewer"
+  ],
+  "widths": [
+    1440,
+    390,
+    320
+  ],
+  "old_participants_visible": true,
+  "requires_participation_and_real_score": true,
+  "zero_score_valid": true,
+  "previous_course_names_in_note": true,
+  "future_and_current_course_not_used_as_previous": true,
+  "saved_status_and_notes_preserved": true,
+  "current_class_only_registration_writes": true,
+  "no_auto_save_on_view": true,
+  "failed_reads_and_saves_do_not_confirm_or_replace_data": true,
+  "vietnam_inclusive_date_edges": true,
+  "excel_download_and_readback_verified": true,
+  "pgs3sao_and_closed_class_rules_preserved": true,
+  "browser_uses_synthetic_data": true,
+  "actual_business_writes_for_testing": 0
+}
