@@ -12034,6 +12034,12 @@ function renderKpiCategory(catKey){
     ? `<div class="subnav kpi-subtype-nav" role="group" aria-label="Chọn hạng mục KPI">${subOptions.map(o=>`<button type="button" data-kpi-sub="${o.key}" class="${o.key===activeSub?'active':''}" aria-pressed="${o.key===activeSub}" aria-label="${escapeHtml(o.label)}" title="${escapeHtml(o.label)}"><span class="kpi-tab-label">${escapeHtml(o.label)}</span><span class="kpi-tab-short" aria-hidden="true">${escapeHtml(o.key==='tuvanai_checkshop'?'AI & Check shop':o.label)}</span></button>`).join('')}</div>`
     : '';
   outerContainer.innerHTML = subnavHtml + `<div id="kpiSubBody-${catKey}"><div style="text-align:center;padding:40px 0;color:var(--muted);">⏳ Đang tải...</div></div>`;
+  if(catKey==='doitac'&&(isAdmin()||isTrainer())){
+    const bar=document.createElement('div');bar.className='partner-kpi-review-action';bar.style.margin='10px 0 14px';
+    bar.innerHTML='<button type="button" class="secondary" id="partnerAssignmentReviewBtn">Đối soát Đối tác</button>';
+    outerContainer.insertBefore(bar,document.getElementById('kpiSubBody-doitac'));
+    bar.querySelector('button').addEventListener('click',partnerOpenAssignmentReview_);
+  }
   outerContainer.querySelectorAll('[data-kpi-sub]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       kpiSubtype[catKey] = btn.getAttribute('data-kpi-sub');
@@ -15133,13 +15139,263 @@ function _ensureShopMapByName_(){
 }
 function provinceFromShopMap_(shopName){ if(!shopName) return ''; _ensureShopMapByName_(); const m=_shopMapByName.get(_ptnNormShop(shopName)); return m?(m.province||''):''; }
 function saleFromShopMap_(shopName){ if(!shopName) return ''; _ensureShopMapByName_(); const m=_shopMapByName.get(_ptnNormShop(shopName)); return m?(m.sale||''):''; }
+function partnerErpShopId_(value){return String(value??'').normalize('NFC').trim().replace(/\.0+$/,'');}
+function partnerAssignmentSourceFields_(row){
+  const trainer=['Trainer QL','Trainer','trainer','Người Train','trainer_name','trainer_name_legacy','trainer_name_local'];
+  const sale=['Sale QL','SALE','Sale','sale_name','sale_name_legacy','sale_name_local'];
+  const result={};
+  if(trainer.some(k=>Object.hasOwn(row,k)))result.sourceTrainerName=partnerPick_(row,trainer);
+  if(sale.some(k=>Object.hasOwn(row,k)))result.sourceSaleName=partnerPick_(row,sale);
+  // OTraining's store_id and digits inside a shop name are NOT ERP Shop IDs.
+  const erp=['ERP Shop ID','erp_shop_id','erpShopId','Shop ID','ShopID','Shop Id','Mã shop','Ma shop','Mã Shop','Ma Shop'];
+  const ids=[...new Set(erp.map(k=>partnerErpShopId_(row[k])).filter(Boolean))];
+  if(ids.length===1)result.shopId=ids[0];
+  if(ids.length>1)result.shopIdConflict=true;
+  const sourceId=partnerPick_(row,['store_id','storeId','shop_id']);
+  if(sourceId)result.otrainingStoreId=sourceId;
+  return result;
+}
+function createPartnerShopResolver_(assignments=shopTrainerMap,trainers=config.trainers||[]){
+  const byId=new Map(),byName=new Map(),trainerById=new Map(trainers.map(t=>[String(t.id),t]));
+  const add=(index,key,row)=>{if(!key)return;if(!index.has(key))index.set(key,[]);index.get(key).push(row);};
+  for(const row of assignments){
+    add(byId,partnerErpShopId_(row.shopId??row.erpShopId),row);
+    add(byName,_ptnNormShop(row.shopName??row.shop??''),row);
+  }
+  return p=>{
+    const id=partnerErpShopId_(p.shopId??p.erpShopId),name=_ptnNormShop(p.shop||p.shopName||'');
+    let hits=[],method='';
+    if(p.shopIdConflict)return {status:'id-conflict',message:'Các cột Shop ID trong nguồn đang khác nhau.'};
+    if(id){
+      hits=byId.get(id)||[];method='id';
+      if(hits.length!==1)return {status:hits.length?'ambiguous-id':'missing-id',message:hits.length?'Shop ID bị trùng trong Data gán shop.':'Shop ID chưa có trong Data gán shop.'};
+      const names=name?(byName.get(name)||[]):[];
+      if(names.length===1&&names[0]!==hits[0])return {status:'id-name-conflict',message:'Shop ID và tên shop trỏ đến hai shop khác nhau trong Data gán shop.'};
+    }else{
+      hits=name?(byName.get(name)||[]):[];method='name';
+      if(hits.length!==1)return {status:hits.length?'ambiguous-name':'missing-name',message:hits.length?'Tên shop trùng nhiều bản ghi; cần Shop ID để đối soát.':'Chưa tìm được tên shop khớp duy nhất trong Data gán shop.'};
+    }
+    const row=hits[0],trainerId=String(row.trainerId||''),trainer=trainerById.get(trainerId);
+    return {status:'matched',method,row,shopId:partnerErpShopId_(row.shopId),shopName:String(row.shopName||row.shop||''),
+      region:String(row.area||row.region||trainer?.region||''),trainerId,trainerName:trainer?.name||String(row.trainerName||''),
+      trainerKnown:!trainerId||!!trainer||!!row.trainerName,saleName:String(row.sale||row.saleName||''),
+      nameMismatch:!!(id&&name&&name!==_ptnNormShop(row.shopName||row.shop||''))};
+  };
+}
+function partnerAssignment_(p,resolve){
+  const reference=resolve(p),matched=reference.status==='matched';
+  const sourceTrainer=Object.hasOwn(p,'sourceTrainerName')?String(p.sourceTrainerName||''):String(p.trainerName||'');
+  const sourceSale=Object.hasOwn(p,'sourceSaleName')?String(p.sourceSaleName||''):String(p.saleName||'');
+  const trainerMismatch=matched&&reference.trainerKnown&&normTrNameLoose_(sourceTrainer)!==normTrNameLoose_(reference.trainerName);
+  const saleMismatch=matched&&normTrNameLoose_(sourceSale)!==normTrNameLoose_(reference.saleName);
+  const regionMismatch=matched&&!!reference.region&&normalizeRegionLoose_(p.region)!==normalizeRegionLoose_(reference.region);
+  const shopMismatch=matched?reference.nameMismatch:['id-conflict','id-name-conflict'].includes(reference.status);
+  return {reference,sourceTrainer,sourceSale,trainerMismatch,saleMismatch,regionMismatch,shopMismatch,
+    ownerRegion:matched&&reference.region?reference.region:String(p.region||''),
+    ownerTrainer:matched&&reference.trainerKnown?reference.trainerName:String(p.trainerName||''),
+    ownerSale:matched?reference.saleName:String(p.saleName||''),
+    needsReview:!matched||(matched&&!reference.trainerKnown)||trainerMismatch||saleMismatch||regionMismatch||shopMismatch};
+}
+function partnerAssignmentVisible_(p,resolve){
+  return isAdmin()||(isTrainer()&&!!normalizeRegionLoose_(session?.region)&&
+    normalizeRegionLoose_(partnerAssignment_(p,resolve).ownerRegion)===normalizeRegionLoose_(session.region));
+}
+function partnerAssignmentSummary_(check){
+  if(check.reference.status!=='matched')return check.reference.message;
+  const issues=[];
+  if(check.shopMismatch)issues.push('Tên shop lệch');
+  if(check.regionMismatch)issues.push('Khu vực lệch');
+  if(check.trainerMismatch)issues.push('Trainer lệch');
+  if(check.saleMismatch)issues.push('Sale lệch');
+  if(!check.reference.trainerKnown)issues.push('Trainer trong Data chưa xác định');
+  return issues.join('; ')||'Khớp Data gán shop';
+}
+function partnerAssignmentCell_(check,kind){
+  const ref=check.reference,matched=ref.status==='matched';
+  const source=kind==='trainer'?check.sourceTrainer:check.sourceSale;
+  const expected=kind==='trainer'?ref.trainerName:ref.saleName;
+  const mismatch=kind==='trainer'?check.trainerMismatch:check.saleMismatch;
+  const label=kind==='trainer'?'Trainer':'Sale';
+  return {className:mismatch?'partner-assignment-mismatch':'',
+    html:'<span class="partner-source-name">'+escapeHtml(source||'Chưa gán '+label)+'</span>'+
+      (matched?'<small class="partner-reference-name">Data gán shop: '+escapeHtml(expected||'Chưa gán '+label)+'</small>':
+        '<small class="partner-reference-name">Chưa đủ căn cứ đối chiếu '+label+'</small>'),
+    title:matched?label+' OTraining: '+(source||'Chưa gán')+' · Data gán shop: '+(expected||'Chưa gán'):ref.message};
+}
+
+function partnerAssignmentStyles_(){
+  if(document.getElementById('partnerAssignmentStyles'))return;
+  const style=document.createElement('style');style.id='partnerAssignmentStyles';
+  style.textContent=`
+    .partner-assignment-mismatch{background:#fff0ed!important;border-left:3px solid #c83227!important;}
+    .partner-assignment-mismatch .partner-source-name{color:#b42318;font-weight:700;}
+    .partner-source-name{display:block;line-height:1.4;overflow-wrap:anywhere;}
+    .partner-reference-name{display:block;color:var(--muted);font-size:12px!important;line-height:1.4;margin-top:3px;overflow-wrap:anywhere;}
+    .partner-shop-warning{background:#fff8e8!important;border-left:3px solid #c58a18!important;}
+    .partner-shop-warning .partner-reference-name{color:#986714;}
+    .partner-assignment-guide{margin-top:12px;padding:10px 12px;background:var(--green-pale);border:1px solid var(--line);border-radius:10px;line-height:1.5;}
+    .partner-assignment-guide p{margin:0 0 8px;}.partner-assignment-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .partner-kpi-review-action{margin:10px 0 14px;}
+    .partner-review-overlay{position:fixed;inset:0;z-index:10080;background:#0008;padding:14px;display:flex;align-items:center;justify-content:center;}
+    .partner-review-dialog{background:var(--card,#fff);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(1320px,100%);max-height:94vh;overflow:auto;overscroll-behavior:contain;padding:20px;font-size:14px;line-height:1.45;}
+    .partner-review-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;}.partner-review-heading h3{margin:0;}
+    .partner-review-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0;}
+    .partner-review-toolbar input[type=search]{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;}
+    .partner-review-toolbar a,.partner-assignment-actions a{display:inline-flex;align-items:center;color:var(--green-dark);border:1px solid var(--line);padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;}
+    .partner-review-grid{display:grid;grid-template-columns:100px 1.1fr 1.8fr 1.35fr 1.35fr 1.1fr;gap:0;min-width:920px;}
+    .partner-review-grid>div{padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;}
+    .partner-review-head{background:var(--green-pale);font-weight:700;}
+    .partner-review-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;}
+    @media(max-width:700px){.partner-review-dialog{padding:12px;}.partner-review-overlay{padding:8px;}
+      .partner-review-grid.partner-review-head{display:none;}.partner-review-grid{display:block;min-width:0;}
+      .partner-review-row{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+      .partner-review-row>div{padding:8px 10px;}.partner-review-row>div:before{content:attr(data-label);display:block;font-weight:600;color:var(--muted);font-size:12px;margin-bottom:3px;}
+      .partner-assignment-guide{padding:9px;}.partner-assignment-actions>button,.partner-assignment-actions>a{max-width:100%;white-space:normal;}
+    }`;
+  document.head.appendChild(style);
+}
+function partnerAssignmentFilterValue_(p,check,field){
+  if(field==='region')return check.ownerRegion;
+  if(field==='trainer')return check.ownerTrainer;
+  if(field==='sale')return check.ownerSale;
+  return String(p[field]??'');
+}
+function partnerAssignmentPass_(p,check,skip){
+  const f=partnerFilters_;
+  if(skip!=='missingCode'&&f.missingCode&&String(p.code??'').trim())return false;
+  if(skip!=='assignment'&&f.assignmentOnly&&!check.needsReview)return false;
+  for(const field of ['region','province','channel','trainer'])
+    if(skip!==field&&f[field]&&partnerAssignmentFilterValue_(p,check,field)!==f[field])return false;
+  if(skip!=='sale'){
+    const sale=partnerAssignmentFilterValue_(p,check,'sale');
+    if(f.sale==='__none__'&&sale.trim())return false;
+    if(f.sale&&f.sale!=='__none__'&&sale!==f.sale)return false;
+  }
+  return true;
+}
+function partnerAssignmentSearch_(p,check,term){
+  const query=String(term||'').trim().toLowerCase();if(!query)return true;
+  return [p.code,p.name,p.shop,p.shopId,check.reference.shopId,check.reference.shopName,check.sourceTrainer,check.sourceSale,
+    check.ownerTrainer,check.ownerSale].some(v=>String(v??'').toLowerCase().includes(query));
+}
+function partnerAssignmentGuide_(entries){
+  const anchor=document.getElementById('partnerUpdateMsg');if(!anchor)return;
+  partnerAssignmentStyles_();
+  let box=document.getElementById('partnerAssignmentGuide');
+  if(!box){box=document.createElement('div');box.id='partnerAssignmentGuide';box.className='partner-assignment-guide';anchor.closest('.form-card').appendChild(box);}
+  const count=key=>entries.filter(x=>x.check[key]).length;
+  const unknown=entries.filter(x=>x.check.reference.status!=='matched').length;
+  box.innerHTML='<p>Đối chiếu theo <b>Data gán shop PGs / Sale / Trainer</b>: ưu tiên Shop ID ERP; thiếu ID thì dùng tên shop khớp duy nhất. '+
+    'Phần đỏ là thông tin lệch. Mở OTraining để sửa rồi cập nhật lại.</p>'+
+    '<p>Trainer lệch: <b>'+count('trainerMismatch')+'</b> · Sale lệch: <b>'+count('saleMismatch')+'</b> · Chưa khớp shop: <b>'+unknown+'</b></p>'+
+    '<div class="partner-assignment-actions"><button type="button" id="partnerAssignmentOnly" class="secondary" aria-pressed="'+!!partnerFilters_.assignmentOnly+'">'+
+    (partnerFilters_.assignmentOnly?'Hiện tất cả phân công':'Chỉ xem cần đối soát')+'</button>'+
+    '<a class="secondary" href="https://otraining.io.vn/quanly.html" target="_blank" rel="noopener noreferrer">Mở OTraining</a></div>';
+  box.querySelector('#partnerAssignmentOnly').onclick=()=>{partnerFilters_.assignmentOnly=!partnerFilters_.assignmentOnly;partnerPage=1;renderPartnerList_();};
+}
+function partnerAssignmentShopCell_(p,check){
+  const ref=check.reference,matched=ref.status==='matched';
+  const cls=check.shopMismatch?'partner-assignment-mismatch':matched?'':'partner-shop-warning';
+  let detail=matched?'ID Data: '+ref.shopId:ref.message;
+  if(matched&&check.shopMismatch)detail+=' · Data gán shop: '+ref.shopName;
+  if(p.otrainingStoreId)detail+=' · ID shop OTraining: '+p.otrainingStoreId;
+  return '<td class="'+cls+'" title="'+escapeHtml(detail)+'">'+escapeHtml(p.shop||'—')+
+    '<small class="partner-reference-name">'+escapeHtml(detail)+'</small></td>';
+}
+function partnerAssignmentRegionCell_(p,check){
+  return '<td class="'+(check.regionMismatch?'partner-assignment-mismatch':'')+'"><span class="partner-source-name">'+escapeHtml(p.region||'—')+'</span>'+
+    (check.regionMismatch?'<small class="partner-reference-name">Data gán shop: '+escapeHtml(check.reference.region)+'</small>':'')+'</td>';
+}
+function partnerAssignmentEditableCell_(p,check,kind,control){
+  const cell=partnerAssignmentCell_(check,kind),source=kind==='trainer'?check.sourceTrainer:check.sourceSale;
+  const shown=kind==='trainer'?(trainerOf(p.trainerId)?.name||''):String(p.saleName||'');
+  const needsNote=cell.className||check.reference.status!=='matched'||normTrNameLoose_(source)!==normTrNameLoose_(shown);
+  return '<td class="'+cell.className+'" data-partner-assignment="'+kind+'" title="'+escapeHtml(cell.title)+'">'+control+
+    (needsNote?'<div class="partner-assignment-evidence">'+cell.html+'</div>':'')+'</td>';
+}
+function partnerAssignmentExportValues_(p,check){
+  const ref=check.reference;
+  return [ref.status==='matched'?ref.shopId:'',ref.status==='matched'?ref.region:'',ref.status==='matched'&&ref.trainerKnown?ref.trainerName:'',ref.status==='matched'?ref.saleName:'',check.sourceTrainer,check.sourceSale,partnerAssignmentSummary_(check)];
+}
+const PARTNER_ASSIGNMENT_EXPORT_HEADS_=['Shop ID (Data)','Khu vực theo gán shop','Trainer theo gán shop','Sale theo gán shop','Trainer OTraining','Sale OTraining','Đối soát phân công'];
+
+function partnerAssignmentReviewContext_(){return JSON.stringify([session?.userId,session?.role,session?.trainerId,session?.region]);}
+async function partnerOpenAssignmentReview_(){
+  if(!isAdmin()&&!isTrainer())return;
+  partnerAssignmentStyles_();
+  document.getElementById('partnerAssignmentReviewOverlay')?.partnerClose?.();
+  const owner=partnerAssignmentReviewContext_(),previousFocus=document.activeElement;
+  const overlay=document.createElement('div');overlay.id='partnerAssignmentReviewOverlay';overlay.className='partner-review-overlay';
+  overlay.innerHTML='<section class="partner-review-dialog" role="dialog" aria-modal="true" aria-labelledby="partnerReviewTitle">'+
+    '<div class="partner-review-heading"><h3 id="partnerReviewTitle">Đối soát phân công Đối tác</h3><button type="button" id="partnerReviewClose" class="secondary" aria-label="Đóng đối soát">Đóng</button></div>'+
+    '<p class="section-desc">Trainer và Sale tham chiếu theo Data gán shop. Phần đỏ là thông tin OTraining lệch; shop chưa khớp được đánh dấu riêng. Sau khi sửa OTraining, Admin cập nhật lại danh sách từ hệ thống để đối soát kết quả.</p>'+
+    '<div class="partner-review-toolbar"><input type="search" id="partnerReviewSearch" aria-label="Tìm đối tác hoặc shop" placeholder="Tìm Code, tên, Shop ID hoặc tên shop">'+
+    '<label><input type="checkbox" id="partnerReviewOnly" checked> Chỉ xem cần đối soát</label><button type="button" class="secondary" id="partnerReviewRefresh">Tải lại</button>'+
+    '<button type="button" class="secondary" id="partnerReviewExport" disabled>Xuất Excel</button><a class="secondary" href="https://otraining.io.vn/quanly.html" target="_blank" rel="noopener noreferrer">Mở OTraining</a></div>'+
+    '<p id="partnerReviewMessage" role="status">Đang đọc danh sách và Data gán shop...</p><div id="partnerReviewRows"></div><div class="partner-review-footer" id="partnerReviewPages"></div></section>';
+  document.body.appendChild(overlay);
+  const active=()=>overlay.isConnected&&owner===partnerAssignmentReviewContext_()&&(isAdmin()||isTrainer());
+  const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);if(previousFocus?.isConnected)previousFocus.focus();};
+  overlay.partnerClose=close;
+  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();close();}};
+  document.addEventListener('keydown',onKey);overlay.querySelector('#partnerReviewClose').onclick=close;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  overlay.querySelector('#partnerReviewClose').focus();
+  let entries=[],filtered=[],page=1,loading=true,loadVersion=0;
+  const message=overlay.querySelector('#partnerReviewMessage'),exportButton=overlay.querySelector('#partnerReviewExport');
+  const draw=()=>{
+    if(!active()){close();return;}
+    const query=overlay.querySelector('#partnerReviewSearch').value,only=overlay.querySelector('#partnerReviewOnly').checked;
+    filtered=entries.filter(x=>(!only||x.check.needsReview)&&partnerAssignmentSearch_(x.p,x.check,query));
+    const pages=Math.max(1,Math.ceil(filtered.length/10));page=Math.min(Math.max(1,page),pages);
+    message.textContent=entries.length.toLocaleString('vi-VN')+' đối tác trong phạm vi được xem · '+filtered.length.toLocaleString('vi-VN')+' kết quả · Phân công theo Data gán shop.';
+    const heads=['Mã NV','Đối tác','Shop / Khu vực','Trainer OTraining','Sale OTraining','Đối soát'];
+    const body=filtered.slice((page-1)*10,page*10).map(({p,check})=>{
+      const trainer=partnerAssignmentCell_(check,'trainer'),sale=partnerAssignmentCell_(check,'sale');
+      const vals=[partnerCodeCell_(p),escapeHtml(p.name||'—'),escapeHtml(p.shop||'—')+
+        '<small class="partner-reference-name">'+(check.reference.status==='matched'?'Khu vực gán shop: ':'Khu vực OTraining: ')+escapeHtml(check.ownerRegion||'Chưa xác định')+'</small>'+
+        (check.regionMismatch?'<small class="partner-source-name" style="color:#b42318;">OTraining: '+escapeHtml(p.region||'Chưa gán')+'</small>':''),
+        trainer.html,sale.html,escapeHtml(partnerAssignmentSummary_(check))];
+      return '<div class="partner-review-grid partner-review-row" role="row">'+vals.map((value,i)=>'<div role="cell" data-label="'+heads[i]+'" class="'+
+        (i===2?(check.shopMismatch?'partner-assignment-mismatch':check.reference.status==='matched'?'':'partner-shop-warning'):i===3?trainer.className:i===4?sale.className:'')+'">'+value+'</div>').join('')+'</div>';
+    }).join('');
+    overlay.querySelector('#partnerReviewRows').innerHTML='<div class="partner-review-grid partner-review-head" role="row">'+heads.map(h=>'<div role="columnheader">'+h+'</div>').join('')+'</div>'+
+      (body||'<p>Không có đối tác cần đối soát theo bộ lọc.</p>');
+    overlay.querySelector('#partnerReviewPages').innerHTML='<span>Trang '+page+'/'+pages+'</span><div><button type="button" class="secondary" data-page="'+(page-1)+'" '+(page===1?'disabled':'')+'>Trước</button> '+
+      '<button type="button" class="secondary" data-page="'+(page+1)+'" '+(page===pages?'disabled':'')+'>Sau</button></div>';
+    overlay.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=Number(b.dataset.page);draw();});
+    exportButton.disabled=loading||!filtered.length;
+  };
+  async function load(){
+    const version=++loadVersion;loading=true;exportButton.disabled=true;message.textContent='Đang đọc danh sách và Data gán shop mới nhất...';
+    try{
+      const data=await dbGetMulti(['partnerList','shopTrainerMap','config']);
+      if(!active()){close();return;}
+      if(version!==loadVersion)return;
+      if(!['partnerList','shopTrainerMap','config'].every(k=>Object.hasOwn(data||{},k))||!Array.isArray(data.partnerList)||!Array.isArray(data.shopTrainerMap)||!data.config||!Array.isArray(data.config.trainers))
+        throw Error('Chưa đọc đủ danh sách và Data gán shop. Hãy tải lại.');
+      const resolve=createPartnerShopResolver_(data.shopTrainerMap,data.config.trainers||[]);
+      entries=data.partnerList.filter(p=>partnerAssignmentVisible_(p,resolve)).map(p=>({p,check:partnerAssignment_(p,resolve)}));page=1;loading=false;draw();
+    }catch(error){if(active()&&version===loadVersion){loading=false;entries=[];filtered=[];overlay.querySelector('#partnerReviewRows').innerHTML='';overlay.querySelector('#partnerReviewPages').innerHTML='';message.textContent=error.message||'Chưa đọc được dữ liệu đối soát.';exportButton.disabled=true;}}
+  }
+  overlay.querySelector('#partnerReviewRefresh').onclick=load;
+  overlay.querySelector('#partnerReviewSearch').oninput=()=>{page=1;draw();};
+  overlay.querySelector('#partnerReviewOnly').onchange=()=>{page=1;draw();};
+  exportButton.onclick=()=>{
+    if(!active()||loading||!filtered.length)return;
+    const aoa=[['Mã NV','Tên','Khu vực OTraining','Shop','ID OTraining',...PARTNER_ASSIGNMENT_EXPORT_HEADS_],
+      ...filtered.map(({p,check})=>[p.code||'',p.name,p.region,p.shop,p.sourceId||'',...partnerAssignmentExportValues_(p,check)])];
+    const workbook=XLSX.utils.book_new();XLSX.utils.book_append_sheet(workbook,XLSX.utils.aoa_to_sheet(aoa),'Doi soat phan cong');
+    XLSX.writeFile(workbook,'Doi_Soat_Phan_Cong_Doi_Tac.xlsx');
+  };
+  await load();
+}
+
 const PARTNER_DIRECTORY_AREAS_=['HUE','DA NANG','BINH DINH','NHA TRANG','VUNG TAU','TAY NGUYEN'];
 let partnerSystemBusy_=false;
 function partnerSystemScope_(){return JSON.stringify([session?.userId,session?.username,session?.role,session?.trainerId,session?.region,currentMonth]);}
-function partnerVisibleRows_(){
-  if(!isTrainer())return partnerList;
-  const area=normalizeRegionLoose_(session?.region||'');
-  return partnerList.filter(p=>area&&normalizeRegionLoose_(p.region)===area);
+function partnerVisibleRows_(resolve=createPartnerShopResolver_()){
+  return partnerList.filter(p=>partnerAssignmentVisible_(p,resolve));
 }
 function partnerDirectoryPage_(out,page,first){
   const p=out?.pagination,integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
@@ -15283,10 +15539,13 @@ async function updatePartnerFromSystem_(){
   try{
     show('Đang lấy danh sách đối tác từ OTraining...');
     const result=await partnerFetchDirectory_(text=>show(text),stillCurrent);
-    const saved=await dbGetMulti(['partnerList']);
+    const saved=await dbGetMulti(['partnerList','shopTrainerMap','config']);
     if(!stillCurrent())throw Error('Đã đổi tài khoản hoặc tháng. Đã dừng cập nhật đối tác.');
     if(!Object.hasOwn(saved||{},'partnerList')||(saved.partnerList!==null&&!Array.isArray(saved.partnerList)))
       throw Error('Chưa đọc được danh sách đối tác đã lưu. Chưa ghi dữ liệu.');
+    if(!Object.hasOwn(saved,'shopTrainerMap')||!Object.hasOwn(saved,'config')||(saved.shopTrainerMap!==null&&!Array.isArray(saved.shopTrainerMap)))
+      throw Error('Chưa đọc được Data gán shop để đối soát. Chưa ghi dữ liệu.');
+    shopTrainerMap=saved.shopTrainerMap||[];if(saved.config)config=saved.config;
     const merged=partnerMergeDirectory_(result.rows,saved.partnerList||[]);
     if(!await dbSet('partnerList',merged.list))throw Error('Chưa lưu được danh sách đối tác. Dữ liệu đã xác nhận được giữ nguyên.');
     if(!stillCurrent())return;
@@ -15306,35 +15565,28 @@ async function updatePartnerFromSystem_(){
 async function renderPartnerList_(){
   const body=document.getElementById('partnerBody'); if(!body) return;
   if(!partnerList.length){ try{ partnerList=(await dbGet('partnerList'))||[]; }catch(e){} }
-  const scope=partnerVisibleRows_();
+  const resolve=createPartnerShopResolver_();
+  const scope=partnerVisibleRows_(resolve);
+  const checks=new Map(scope.map(p=>[p.id,partnerAssignment_(p,resolve)]));
+  const checkFor=p=>checks.get(p.id);
+  partnerAssignmentGuide_(scope.map(p=>({p,check:checkFor(p)})));
   const f=partnerFilters_;
   /* ===== BỘ LỌC LIÊN ĐỘNG (nguyên tắc chung) =====
      Mỗi dropdown chỉ hiện các giá trị CÒN HỢP LỆ theo những bộ lọc KHÁC đang chọn.
      VD: chọn Khu vực -> Tỉnh/Trainer/Sale chỉ liệt kê giá trị thuộc khu vực đó. */
-  const passExcept=(p,skip)=>{
-    if(skip!=='missingCode' && f.missingCode && String(p.code??'').trim()) return false;
-    if(skip!=='region' && f.region && p.region!==f.region) return false;
-    if(skip!=='province' && f.province && p.province!==f.province) return false;
-    if(skip!=='channel' && f.channel && p.channel!==f.channel) return false;
-    if(skip!=='trainer' && f.trainer && p.trainerName!==f.trainer) return false;
-    if(skip!=='sale'){ if(f.sale==='__none__' && (p.saleName||'').trim()) return false; else if(f.sale && f.sale!=='__none__' && (p.saleName||'').trim()!==f.sale) return false; }
-    return true;
-  };
+  const passExcept=(p,skip)=>partnerAssignmentPass_(p,checkFor(p),skip);
   partnerMissingCodeControl_(scope,passExcept);
   const optsFor=(field,getter)=>[...new Set(scope.filter(p=>passExcept(p,field)).map(getter).map(x=>(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
   // Luôn dựng lại options theo trạng thái lọc hiện tại (giữ lựa chọn đang chọn).
   const setOpts=(id,first,vals,cur,extra)=>{ const el=document.getElementById(id); if(!el) return;
     el.innerHTML=`<option value="">${first}</option>`+(extra||'')+vals.map(v=>`<option value="${escapeHtml(v)}" ${v===cur?'selected':''}>${escapeHtml(v)}</option>`).join('');
     if(cur && !vals.includes(cur) && !(extra&&cur==='__none__')) el.value=''; else el.value=cur||''; };
-  setOpts('partnerFilterRegion','Tất cả Khu vực', optsFor('region',p=>p.region), f.region);
+  setOpts('partnerFilterRegion','Tất cả Khu vực', optsFor('region',p=>checkFor(p).ownerRegion), f.region);
   setOpts('partnerFilterProvince','Tất cả Tỉnh', optsFor('province',p=>p.province), f.province);
   setOpts('partnerFilterChannel','Tất cả Kênh', optsFor('channel',p=>p.channel), f.channel);
-  setOpts('partnerFilterTrainer','Tất cả Trainer', optsFor('trainer',p=>p.trainerName), f.trainer);
-  setOpts('partnerFilterSale','Tất cả Sale', optsFor('sale',p=>p.saleName), f.sale, `<option value="__none__" ${f.sale==='__none__'?'selected':''}>— Chưa gán Sale —</option>`);
-  let list=scope.filter(p=>{
-    if(f.search){ const s=f.search.toLowerCase(); if(!(String(p.code).toLowerCase().includes(s)||String(p.name).toLowerCase().includes(s)||String(p.shop).toLowerCase().includes(s))) return false; }
-    return passExcept(p,null); // áp tất cả bộ lọc
-  });
+  setOpts('partnerFilterTrainer','Tất cả Trainer', optsFor('trainer',p=>checkFor(p).ownerTrainer), f.trainer);
+  setOpts('partnerFilterSale','Tất cả Sale', optsFor('sale',p=>checkFor(p).ownerSale), f.sale, `<option value="__none__" ${f.sale==='__none__'?'selected':''}>— Chưa gán Sale —</option>`);
+  let list=scope.filter(p=>partnerAssignmentSearch_(p,checkFor(p),f.search)&&passExcept(p,null));
   const total=list.length, pages=Math.max(1,Math.ceil(total/PARTNER_PAGE_SIZE));
   partnerPage=Math.max(1,Math.min(partnerPage,pages));
   const pageRows=list.slice((partnerPage-1)*PARTNER_PAGE_SIZE,(partnerPage-1)*PARTNER_PAGE_SIZE+PARTNER_PAGE_SIZE);
@@ -15347,13 +15599,16 @@ async function renderPartnerList_(){
   ].filter(Boolean))).sort((a,b)=>a.localeCompare(b,'vi'));
   const saleOpts=(cur)=>{ const c=(cur||'').trim(); const names=c&&!allSales.includes(c)?[...allSales,c]:allSales; return `<option value="">— Chưa gán —</option>`+names.map(n=>`<option value="${escapeHtml(n)}" ${n===c?'selected':''}>${escapeHtml(n)}</option>`).join('')+`<option value="__new__">+ Thêm Sale mới…</option>`; };
   const selStyle='padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-family:inherit;font-size:var(--cap);';
-  body.innerHTML = pageRows.length ? pageRows.map(p=>`<tr>
-    <td>${partnerCodeCell_(p)}</td><td>${escapeHtml(p.name||'—')}</td><td>${escapeHtml(p.phone||'—')}</td>
-    <td>${escapeHtml(p.region||'—')}</td><td>${escapeHtml(p.province||'—')}</td>
-    <td title="${escapeHtml(p.shop||'')}">${escapeHtml(p.shop||'—')}</td><td>${escapeHtml(p.channel||'—')}</td>
-    <td><select class="partner-trainer-sel" data-id="${p.id}" ${canEdit?'':'disabled'} style="${selStyle}">${trainerOpts(p.trainerId)}</select></td>
-    <td><select class="partner-sale-sel" data-id="${p.id}" ${canEdit?'':'disabled'} style="${selStyle}">${saleOpts(p.saleName)}</select></td></tr>`).join('')
-    : `<tr><td colspan="9" class="empty">Chưa có dữ liệu. Bấm "↻ Cập nhật từ hệ thống".</td></tr>`;
+  body.innerHTML = pageRows.length ? pageRows.map(p=>{
+    const check=checkFor(p);
+    const trainerControl=`<select class="partner-trainer-sel" data-id="${escapeHtml(String(p.id))}" ${canEdit?'':'disabled'} style="${selStyle}">${trainerOpts(p.trainerId)}</select>`;
+    const saleControl=`<select class="partner-sale-sel" data-id="${escapeHtml(String(p.id))}" ${canEdit?'':'disabled'} style="${selStyle}">${saleOpts(p.saleName)}</select>`;
+    return `<tr><td>${partnerCodeCell_(p)}</td><td>${escapeHtml(p.name||'—')}</td><td>${escapeHtml(p.phone||'—')}</td>
+      ${partnerAssignmentRegionCell_(p,check)}<td>${escapeHtml(p.province||'—')}</td>
+      ${partnerAssignmentShopCell_(p,check)}<td>${escapeHtml(p.channel||'—')}</td>
+      ${partnerAssignmentEditableCell_(p,check,'trainer',trainerControl)}
+      ${partnerAssignmentEditableCell_(p,check,'sale',saleControl)}</tr>`;
+  }).join('') : `<tr><td colspan="9" class="empty">Chưa có dữ liệu phù hợp bộ lọc.</td></tr>`;
   // Gán Trainer
   body.querySelectorAll('.partner-trainer-sel').forEach(sel=>sel.onchange=async()=>{
     const p=partnerList.find(x=>x.id===sel.dataset.id); if(!p) return;
@@ -15404,7 +15659,8 @@ function partnerMapRow_(r){
     province:partnerPick_(r,['Tỉnh','Province','tinh','province'])||provinceFromShopMap_(shop),
     shop,channel:partnerPick_(r,['Kênh','Channel','kenh','channel']),
     trainerId:tr?tr.id:'',trainerName:trName,
-    saleName:partnerPick_(r,['Sale QL','SALE','Sale','sale_name','sale_name_legacy','sale_name_local'])||saleFromShopMap_(shop)};
+    saleName:partnerPick_(r,['Sale QL','SALE','Sale','sale_name','sale_name_legacy','sale_name_local'])||saleFromShopMap_(shop),
+    ...partnerAssignmentSourceFields_(r)};
 }
 function partnerIsDangLam_(r){
   if(Object.hasOwn(r,'active'))return r.active===1||r.active==='1'||r.active===true;
@@ -15440,9 +15696,11 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#partnerExportBtn'); if(b){e.preventDefault();
   if(!partnerList.length){ alert('Chưa có dữ liệu đối tác.'); return; }
   const f=partnerFilters_;
-  const rows=partnerVisibleRows_().filter(p=>!f.missingCode||!String(p.code??'').trim());
-  const aoa=[['Mã NV','Tên','SĐT','Khu vực','Tỉnh','Shop','Kênh','Trainer','Sale','ID OTraining','Đối soát Mã NV'],
-    ...rows.map(p=>[p.code||'',p.name,p.phone,p.region,p.province,p.shop,p.channel,p.trainerName,p.saleName,p.sourceId||'',p.code?'Đã có Mã NV':'Chưa có Mã NV'])];
+  const resolve=createPartnerShopResolver_();
+  const rows=partnerVisibleRows_(resolve).map(p=>({p,check:partnerAssignment_(p,resolve)}))
+    .filter(({p,check})=>partnerAssignmentPass_(p,check,null)&&partnerAssignmentSearch_(p,check,f.search));
+  const aoa=[['Mã NV','Tên','SĐT','Khu vực','Tỉnh','Shop','Kênh','Trainer','Sale','ID OTraining','Đối soát Mã NV',...PARTNER_ASSIGNMENT_EXPORT_HEADS_],
+    ...rows.map(({p,check})=>[p.code||'',p.name,p.phone,p.region,p.province,p.shop,p.channel,p.trainerName,p.saleName,p.sourceId||'',p.code?'Đã có Mã NV':'Chưa có Mã NV',...partnerAssignmentExportValues_(p,check)])];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'DoiTac');
   XLSX.writeFile(wb,'DanhSach_DoiTac.xlsx');
 } });
