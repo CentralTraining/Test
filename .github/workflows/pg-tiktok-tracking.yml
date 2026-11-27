@@ -1,0 +1,36 @@
+name: PG TikTok tracking
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pg-tiktok-tracking.yml
+      - automation/pg-tiktok/trigger.json
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: pg-tiktok-tracking-test
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install public metadata reader
+        run: python -m pip install --disable-pip-version-check yt-dlp
+      - name: Collect PG TikTok observations
+        run: node automation/pg-tiktok/collect.mjs
