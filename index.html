@@ -15287,7 +15287,7 @@ function partnerAssignmentGuide_(entries){
   const unknown=entries.filter(x=>x.check.reference.status!=='matched').length;
   box.innerHTML='<p>Đối chiếu theo <b>Data gán shop PGs / Sale / Trainer</b>: ưu tiên Shop ID ERP; thiếu ID thì dùng tên shop khớp duy nhất. '+
     'Phần đỏ là thông tin lệch. Mở OTraining để sửa rồi cập nhật lại.</p>'+
-    '<p>Trainer lệch: <b>'+count('trainerMismatch')+'</b> · Sale lệch: <b>'+count('saleMismatch')+'</b> · Chưa khớp shop: <b>'+unknown+'</b></p>'+
+    '<p>Hồ sơ lệch Trainer: <b>'+count('trainerMismatch')+'</b> · Hồ sơ lệch Sale: <b>'+count('saleMismatch')+'</b> · Hồ sơ chưa khớp shop: <b>'+unknown+'</b></p>'+
     '<div class="partner-assignment-actions"><button type="button" id="partnerAssignmentOnly" class="secondary" aria-pressed="'+!!partnerFilters_.assignmentOnly+'">'+
     (partnerFilters_.assignmentOnly?'Hiện tất cả phân công':'Chỉ xem cần đối soát')+'</button>'+
     '<a class="secondary" href="https://otraining.io.vn/quanly.html" target="_blank" rel="noopener noreferrer">Mở OTraining</a></div>';
