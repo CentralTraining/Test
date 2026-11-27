@@ -3491,14 +3491,26 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
           </div>
           <p id="pgTikTokMessage" role="status" aria-live="polite" style="margin:12px 0 6px;color:var(--muted);"></p>
           <p id="pgTikTokUpdated" class="section-desc" style="margin:6px 0 0;"></p>
-          <details style="margin-top:12px;">
-            <summary>Kết nối nguồn TikTok</summary>
-            <p class="section-desc" style="margin:10px 0;">Đã cấu hình nguồn miền Trung. Chỉ cần nhập mã phiên ứng dụng mới khi kết nối hết hạn; mã được mã hóa trên máy chủ. Không nhập Cookie Google.</p>
+          <details id="pgTikTokConnectionDetails" style="margin-top:12px;">
+            <summary>Kết nối nguồn TikTok — đăng nhập một lần</summary>
+            <p id="pgTikTokConnectionStatus" class="section-desc" style="margin:10px 0;">Lưu tài khoản nguồn một lần để tự đăng nhập lại khi phiên hết hạn.</p>
+            <p class="section-desc">Dùng tài khoản miền Trung trên cổng cập nhật nhân sự khu vực. Thông tin được mã hóa trên máy chủ; lần sau chỉ cần bấm cập nhật.</p>
             <a href="https://script.google.com/macros/s/AKfycbzvnvg6Tclc-hDskmpokoOSzN2d-9K-K5djaQpW9_dtNkzwrPwzvmdhwCx9YJWkJSBL/exec" target="_blank" rel="noopener noreferrer">Mở cổng cập nhật nhân sự khu vực ↗</a>
-            <form id="pgTikTokConnectForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-              <input id="pgTikTokSourceSession" type="password" autocomplete="off" aria-label="Mã phiên ứng dụng TikTok" placeholder="Mã phiên ứng dụng mới" required minlength="64" maxlength="64" style="width:min(360px,100%);box-sizing:border-box;">
-              <button type="submit" class="secondary" id="pgTikTokConnectBtn">Lưu kết nối &amp; cập nhật</button>
+            <form id="pgTikTokLoginForm" style="display:grid;gap:10px;margin-top:12px;max-width:480px;">
+              <label for="pgTikTokSourceUsername">Tên đăng nhập cổng nhân sự</label>
+              <input id="pgTikTokSourceUsername" type="text" autocomplete="off" aria-label="Tên đăng nhập cổng nhân sự" placeholder="Tài khoản miền Trung" required maxlength="200" style="width:100%;box-sizing:border-box;">
+              <label for="pgTikTokSourcePassword">Mật khẩu cổng nhân sự</label>
+              <input id="pgTikTokSourcePassword" type="password" autocomplete="new-password" aria-label="Mật khẩu cổng nhân sự" placeholder="Chỉ nhập khi lưu hoặc đổi kết nối" required maxlength="512" style="width:100%;box-sizing:border-box;">
+              <button type="submit" class="secondary" id="pgTikTokLoginBtn">Lưu đăng nhập tự động &amp; cập nhật</button>
             </form>
+            <details style="margin-top:14px;">
+              <summary>Khôi phục bằng mã phiên</summary>
+              <p class="section-desc">Chỉ dùng cho kết nối bằng phiên. Để tự đăng nhập lại khi hết hạn, lưu tài khoản nguồn ở phía trên.</p>
+              <form id="pgTikTokConnectForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                <input id="pgTikTokSourceSession" type="password" autocomplete="off" aria-label="Mã phiên ứng dụng TikTok" placeholder="Mã phiên ứng dụng mới" required minlength="64" maxlength="64" style="width:min(360px,100%);box-sizing:border-box;">
+                <button type="submit" class="secondary" id="pgTikTokConnectBtn">Lưu kết nối &amp; cập nhật</button>
+              </form>
+            </details>
           </details>
         </div>
         <div class="scope-filters pgtt-filters" style="flex-wrap:wrap;gap:10px;margin-bottom:12px;">
@@ -15201,7 +15213,7 @@ function pgTikTokRows_(personnel,cfg,snapshot){
 function pgTikTokMessage_(text,error=false){const el=document.getElementById('pgTikTokMessage');el.textContent=text;el.style.color=error?'var(--red)':'var(--muted)';}
 function pgTikTokButtons_(){
   const st=pgTikTokState_,admin=isAdmin();
-  for(const id of ['pgTikTokSyncBtn','pgTikTokReloadBtn','pgTikTokConnectBtn'])document.getElementById(id).disabled=!admin||st.busy;
+  for(const id of ['pgTikTokSyncBtn','pgTikTokReloadBtn','pgTikTokConnectBtn','pgTikTokLoginBtn'])document.getElementById(id).disabled=!admin||st.busy;
   document.getElementById('pgTikTokExportBtn').disabled=!admin||st.busy||!st.ready||!st.snapshot||!st.rows.length||st.context!==pgTikTokContext_();
 }
 function pgTikTokRender_(){
@@ -15212,6 +15224,7 @@ function pgTikTokRender_(){
   const total=st.rows.length,has=st.rows.filter(p=>p.channels.length).length,missing=st.rows.filter(p=>!p.matched).length;
   get('pgTikTokSummary').textContent=st.ready?`${total} PGs Đang làm · ${has} PGs có kênh · ${total-has} PGs chưa có kênh hợp lệ${missing?' · '+missing+' Code chưa khớp nguồn':''}. Đang hiển thị ${rows.length} PGs.`:'';
   get('pgTikTokUpdated').textContent=st.snapshot?'Kênh cập nhật: '+new Date(st.snapshot.updatedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' · Hồ sơ nhân sự: '+currentMonth.split('-').reverse().join('/')+'.':st.ready?'Chưa có lần cập nhật kênh. Bấm “Cập nhật kênh TikTok nhân sự” để lấy dữ liệu nguồn.':'';
+  pgTikTokConnectionStatus_();
   const pages=Math.max(1,Math.ceil(rows.length/25));st.page=Math.min(Math.max(1,st.page),pages);const start=(st.page-1)*25;
   get('pgTikTokBody').innerHTML=rows.length?rows.slice(start,start+25).map(p=>{
     const links=p.channels.map(id=>`<a href="https://www.tiktok.com/@${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">@${escapeHtml(id)} ↗</a>`).join('<br>');
@@ -15260,12 +15273,17 @@ async function pgTikTokToken_(){
     document.body.appendChild(ov);ov.querySelector('input').focus();
   });
 }
-async function pgTikTokSync_(sourceSession){
+function pgTikTokConnectionStatus_(){
+  const automatic=pgTikTokState_.snapshot?.connection?.automaticLogin===true;
+  const el=document.getElementById('pgTikTokConnectionStatus');
+  el.textContent=automatic?'Đã lưu đăng nhập tự động. Khi phiên nguồn hết hạn, hệ thống tự đăng nhập lại; anh không cần lấy mã phiên. Chỉ lưu lại nếu đổi mật khẩu hoặc tài khoản nguồn.':'Chưa lưu tài khoản để tự đăng nhập lại. Kết nối bằng phiên hiện tại vẫn được dùng; hãy lưu tài khoản nguồn một lần ở dưới.';
+}
+async function pgTikTokSync_(sourceSession,sourceLogin){
   const st=pgTikTokState_;if(!isAdmin()||st.busy)return;
   const context=pgTikTokContext_(),job=++st.job;st.context=context;st.busy=true;pgTikTokButtons_();pgTikTokMessage_('Đang cập nhật kênh TikTok từ nguồn miền Trung…');
   try{
     const token=await pgTikTokToken_();if(!isAdmin()||context!==pgTikTokContext_()||job!==st.job)return;
-    const res=await fetch(SUPABASE_URL+'/functions/v1/'+PG_TIKTOK_FN_,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+OTRAINING_ANON_KEY_},body:JSON.stringify({action:'sync',dashboardToken:token,...(sourceSession?{sourceSession}:{})}),signal:AbortSignal.timeout(80000)});
+    const res=await fetch(SUPABASE_URL+'/functions/v1/'+PG_TIKTOK_FN_,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+OTRAINING_ANON_KEY_},body:JSON.stringify({action:sourceLogin?'connect':'sync',dashboardToken:token,...(sourceSession?{sourceSession}:{}),...(sourceLogin?{sourceLogin}:{})}),signal:AbortSignal.timeout(110000)});
     let out;try{out=await res.json();}catch{throw Error('Chưa đọc được phản hồi cập nhật TikTok. Hãy tải lại dữ liệu đã lưu để kiểm tra.');}
     if(!isAdmin()||context!==pgTikTokContext_()||job!==st.job)return;
     if(res.status===401)sessionStorage.removeItem('workshop_private_session');
@@ -15274,9 +15292,10 @@ async function pgTikTokSync_(sourceSession){
     const month=currentMonth,saved=await dbGetMulti(['pgs:'+month,'config']);
     if(!isAdmin()||context!==pgTikTokContext_()||job!==st.job)return;
     st.rows=pgTikTokRows_(saved['pgs:'+month],saved.config,snapshot);st.snapshot=snapshot;st.ready=true;st.page=1;pgTikTokOptions_();
-    pgTikTokMessage_('Đã cập nhật và lưu kênh TikTok thành công. '+snapshot.audit.pgRows+' hồ sơ PG nguồn; '+st.rows.filter(p=>p.channels.length).length+'/'+st.rows.length+' PGs Đang làm trong Dashboard có kênh.');
+    if(sourceLogin)document.getElementById('pgTikTokConnectionDetails').open=false;
+    pgTikTokMessage_((sourceLogin?'Đã lưu đăng nhập tự động và cập nhật kênh TikTok. ':out.connection?.sessionRenewed?'Đã tự đăng nhập lại nguồn và cập nhật kênh TikTok. ':'Đã cập nhật và lưu kênh TikTok thành công. ')+snapshot.audit.pgRows+' hồ sơ PG nguồn; '+st.rows.filter(p=>p.channels.length).length+'/'+st.rows.length+' PGs Đang làm trong Dashboard có kênh.');
   }catch(err){if(context===pgTikTokContext_()&&job===st.job)pgTikTokMessage_(err.name==='TimeoutError'?'Chưa nhận được xác nhận cập nhật. Bấm Tải dữ liệu đã lưu để kiểm tra.':err.message,true);}
-  finally{document.getElementById('pgTikTokSourceSession').value='';if(job===st.job){st.busy=false;pgTikTokRender_();}}
+  finally{document.getElementById('pgTikTokSourceSession').value='';document.getElementById('pgTikTokSourcePassword').value='';if(job===st.job){st.busy=false;pgTikTokRender_();}}
 }
 function pgTikTokExport_(){
   const st=pgTikTokState_;if(!isAdmin()||st.busy||!st.ready||!st.snapshot||!st.rows.length||st.context!==pgTikTokContext_())return;
@@ -15296,6 +15315,7 @@ function pgTikTokEnsure_(){
   if(!isAdmin()){if(pgTikTokState_.authCancel)pgTikTokState_.authCancel();pgTikTokState_.job++;pgTikTokState_.busy=false;pgTikTokState_.ready=false;pgTikTokState_.rows=[];pgTikTokState_.snapshot=null;pgTikTokState_.context='';document.getElementById('pgTikTokBody').innerHTML='';pgTikTokButtons_();return;}
   if(document.getElementById('dataSubSelect').value==='pgtiktok')pgTikTokLoad_();
 }
+document.getElementById('pgTikTokLoginForm').onsubmit=e=>{e.preventDefault();if(!isAdmin()||pgTikTokState_.busy)return;const username=document.getElementById('pgTikTokSourceUsername').value.trim(),field=document.getElementById('pgTikTokSourcePassword'),password=field.value;field.value='';if(!username||!password){pgTikTokMessage_('Nhập tài khoản và mật khẩu của cổng nhân sự TikTok.',true);return;}pgTikTokSync_(undefined,{username,password});};
 document.getElementById('pgTikTokSyncBtn').onclick=()=>pgTikTokSync_();
 document.getElementById('pgTikTokReloadBtn').onclick=()=>pgTikTokLoad_(true);
 document.getElementById('pgTikTokExportBtn').onclick=pgTikTokExport_;
