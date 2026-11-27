@@ -15195,14 +15195,27 @@ async function partnerFetchDirectory_(message,stillCurrent){
 function partnerMergeDirectory_(rows,old){
   const areaSet=new Set(PARTNER_DIRECTORY_AREAS_),myArea=isTrainer()?normalizeRegionLoose_(session?.region||''):'';
   if(isTrainer()&&!areaSet.has(myArea))throw Error('Tài khoản chưa được gán khu vực Miền Trung hợp lệ.');
-  const bySource=new Map(),byCode=new Map();
+  const contactKey=p=>{
+    const phone=String(p.phone||'').trim(),name=normTrNameLoose_(p.name),shop=_ptnNormShop(p.shop);
+    return phone&&name&&shop?JSON.stringify([phone,name,normalizeRegionLoose_(p.region),shop]):'';
+  };
+  const bySource=new Map(),byCode=new Map(),byContact=new Map(),currentCodes=new Map();
   for(const p of old){
     if(p.sourceId)bySource.set(String(p.sourceId),p);
-    const k=String(p.code||'').trim()+'|'+normalizeRegionLoose_(p.region);
-    if(!byCode.has(k))byCode.set(k,[]);byCode.get(k).push(p);
+    if(String(p.code||'').trim()){
+      const k=String(p.code).trim()+'|'+normalizeRegionLoose_(p.region);
+      if(!byCode.has(k))byCode.set(k,[]);byCode.get(k).push(p);
+    }
+    const k=contactKey(p);if(k){if(!byContact.has(k))byContact.set(k,[]);byContact.get(k).push(p);}
   }
-  const counts={inactive:0,outsideScope:0,otherRole:0,swapped:0,numericNames:0,unmappedTrainers:0};
-  const incoming=[];
+  // A saved code is only retained for the same source ID, with no current conflicting owner.
+  for(const row of rows){
+    let code=String(row.employee_code??'').trim(),name=String(row.full_name??'').trim();
+    if(/^[0-9]+$/.test(name)&&!/^[0-9]+$/.test(code))code=name;
+    if(code){if(!currentCodes.has(code))currentCodes.set(code,new Set());currentCodes.get(code).add(String(row.id));}
+  }
+  const counts={inactive:0,outsideScope:0,otherRole:0,swapped:0,numericNames:0,unmappedTrainers:0,missingCodes:0,recoveredCodes:0};
+  const incoming=[],claimedIds=new Set();
   for(const row of rows){
     const area=normalizeRegionLoose_(row.area||'');
     if(normalizeRegionLoose_(row['Vùng']??row.vung)!=='MIEN TRUNG'||!areaSet.has(area)){counts.outsideScope++;continue;}
@@ -15210,17 +15223,29 @@ function partnerMergeDirectory_(rows,old){
     if(!partnerIsDangLam_(row)){counts.inactive++;continue;}
     if(myArea&&area!==myArea)continue;
     const p=partnerMapRow_(row);
-    if(!p.code)throw Error('OTraining có đối tác chưa xác định được Mã NV. Chưa ghi dữ liệu.');
     p.sourceId=String(row.id);p.source='OTRAINING PARTNER';
-    const candidates=byCode.get(p.code+'|'+area)||[];
+    const sourceMatch=bySource.get(p.sourceId);
+    const candidates=p.code?(byCode.get(p.code+'|'+area)||[]):[];
     const sameShop=candidates.filter(x=>_ptnNormShop(x.shop)===_ptnNormShop(p.shop));
-    const previous=bySource.get(p.sourceId)||(sameShop.length===1?sameShop[0]:candidates.length===1?candidates[0]:null);
-    p.id=previous?.id||'otr_partner_'+p.sourceId;
-    // Preserve a confirmed name when the source only repeats a numeric staff code.
+    const contacts=!p.code?(byContact.get(contactKey(p))||[]):[];
+    const matched=sourceMatch||(sameShop.length===1?sameShop[0]:candidates.length===1?candidates[0]:contacts.length===1?contacts[0]:null);
+    const previous=matched?.sourceId&&String(matched.sourceId)!==p.sourceId?null:matched;
+    const savedId=String(previous?.id||'');
+    p.id=savedId&&!claimedIds.has(savedId)?savedId:'otr_partner_'+p.sourceId;
+    claimedIds.add(p.id);
+    if(!p.code&&sourceMatch?.code){
+      const code=String(sourceMatch.code).trim(),owners=currentCodes.get(code);
+      if(code&&(!owners||[...owners].every(id=>id===p.sourceId))){
+        p.code=code;p.codeReference='previous-source-id';counts.recoveredCodes++;
+      }
+    }
+    // Keep missing codes empty. The source ID identifies the profile; it is never a staff code.
+    p.codeMissing=!String(p.code||'').trim();
+    if(p.codeMissing)counts.missingCodes++;
     if((!p.name||/^[0-9]+$/.test(p.name))&&previous?.name&&!/^[0-9]+$/.test(String(previous.name)))p.name=previous.name;
     if(!p.trainerName&&previous?.trainerName){p.trainerName=previous.trainerName;p.trainerId=previous.trainerId||'';}
     if(!p.saleName&&previous?.saleName)p.saleName=previous.saleName;
-    if(p.code!==String(row.employee_code??'').trim())counts.swapped++;
+    if(p.code&&!p.codeReference&&p.code!==String(row.employee_code??'').trim())counts.swapped++;
     if(!p.name||/^[0-9]+$/.test(p.name))counts.numericNames++;
     if(!p.trainerId)counts.unmappedTrainers++;
     incoming.push(p);
@@ -15229,6 +15254,25 @@ function partnerMergeDirectory_(rows,old){
   const retained=old.filter(p=>myArea?normalizeRegionLoose_(p.region)!==myArea:!areaSet.has(normalizeRegionLoose_(p.region)));
   return {list:[...incoming,...retained],updated:incoming.length,counts};
 }
+function partnerMissingCodeControl_(scope,passExcept){
+  const anchor=document.getElementById('partnerUpdateMsg');if(!anchor)return;
+  let button=document.getElementById('partnerMissingCodeFilter');
+  if(!button){
+    button=document.createElement('button');button.id='partnerMissingCodeFilter';button.type='button';button.className='secondary';
+    anchor.insertAdjacentElement('afterend',button);
+    button.addEventListener('click',()=>{partnerFilters_.missingCode=!partnerFilters_.missingCode;partnerPage=1;renderPartnerList_();});
+  }
+  const count=scope.filter(p=>passExcept(p,'missingCode')&&!String(p.code??'').trim()).length;
+  button.hidden=!count&&!partnerFilters_.missingCode;
+  button.setAttribute('aria-pressed',String(!!partnerFilters_.missingCode));
+  button.textContent=partnerFilters_.missingCode?'Hiện tất cả đối tác':'Thiếu Mã NV: '+count;
+}
+function partnerCodeCell_(p){
+  if(String(p.code??'').trim())return escapeHtml(String(p.code));
+  return '<span style="color:#9a6512;font-weight:600;">Chưa có Mã NV</span>'+(
+    p.sourceId?'<small style="display:block;color:var(--muted);">ID OTraining: '+escapeHtml(String(p.sourceId))+'</small>':'');
+}
+
 async function updatePartnerFromSystem_(){
   const msg=document.getElementById('partnerUpdateMsg'),button=document.getElementById('partnerSysUpdateBtn');
   const show=(text,color)=>{if(msg){msg.style.display='block';msg.style.color=color||'var(--muted)';msg.textContent=text;}};
@@ -15247,7 +15291,11 @@ async function updatePartnerFromSystem_(){
     if(!await dbSet('partnerList',merged.list))throw Error('Chưa lưu được danh sách đối tác. Dữ liệu đã xác nhận được giữ nguyên.');
     if(!stillCurrent())return;
     partnerList=merged.list;partnerPage=1;
-    const note=merged.counts.numericNames?' · '+merged.counts.numericNames+' hồ sơ có tên đang là mã số, cần sửa tại OTraining.':'';
+    const notes=[];
+    if(merged.counts.missingCodes)notes.push(merged.counts.missingCodes+' hồ sơ chưa có Mã NV, vẫn được lưu; bấm Thiếu Mã NV để xem.');
+    if(merged.counts.recoveredCodes)notes.push(merged.counts.recoveredCodes+' Mã NV được giữ từ hồ sơ đã lưu cùng ID OTraining.');
+    if(merged.counts.numericNames)notes.push(merged.counts.numericNames+' hồ sơ có tên đang là mã số, cần sửa tại OTraining.');
+    const note=notes.length?' · '+notes.join(' '):'';
     show('✓ Đã đọc đủ '+result.pagination.totalPages+' trang / '+result.pagination.totalRecords.toLocaleString('vi-VN')+
       ' bản ghi; cập nhật '+merged.updated.toLocaleString('vi-VN')+' đối tác hoạt động.'+note,'var(--green-ok)');
     await renderPartnerList_();
@@ -15264,6 +15312,7 @@ async function renderPartnerList_(){
      Mỗi dropdown chỉ hiện các giá trị CÒN HỢP LỆ theo những bộ lọc KHÁC đang chọn.
      VD: chọn Khu vực -> Tỉnh/Trainer/Sale chỉ liệt kê giá trị thuộc khu vực đó. */
   const passExcept=(p,skip)=>{
+    if(skip!=='missingCode' && f.missingCode && String(p.code??'').trim()) return false;
     if(skip!=='region' && f.region && p.region!==f.region) return false;
     if(skip!=='province' && f.province && p.province!==f.province) return false;
     if(skip!=='channel' && f.channel && p.channel!==f.channel) return false;
@@ -15271,6 +15320,7 @@ async function renderPartnerList_(){
     if(skip!=='sale'){ if(f.sale==='__none__' && (p.saleName||'').trim()) return false; else if(f.sale && f.sale!=='__none__' && (p.saleName||'').trim()!==f.sale) return false; }
     return true;
   };
+  partnerMissingCodeControl_(scope,passExcept);
   const optsFor=(field,getter)=>[...new Set(scope.filter(p=>passExcept(p,field)).map(getter).map(x=>(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
   // Luôn dựng lại options theo trạng thái lọc hiện tại (giữ lựa chọn đang chọn).
   const setOpts=(id,first,vals,cur,extra)=>{ const el=document.getElementById(id); if(!el) return;
@@ -15298,7 +15348,7 @@ async function renderPartnerList_(){
   const saleOpts=(cur)=>{ const c=(cur||'').trim(); const names=c&&!allSales.includes(c)?[...allSales,c]:allSales; return `<option value="">— Chưa gán —</option>`+names.map(n=>`<option value="${escapeHtml(n)}" ${n===c?'selected':''}>${escapeHtml(n)}</option>`).join('')+`<option value="__new__">+ Thêm Sale mới…</option>`; };
   const selStyle='padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-family:inherit;font-size:var(--cap);';
   body.innerHTML = pageRows.length ? pageRows.map(p=>`<tr>
-    <td>${escapeHtml(p.code||'—')}</td><td>${escapeHtml(p.name||'—')}</td><td>${escapeHtml(p.phone||'—')}</td>
+    <td>${partnerCodeCell_(p)}</td><td>${escapeHtml(p.name||'—')}</td><td>${escapeHtml(p.phone||'—')}</td>
     <td>${escapeHtml(p.region||'—')}</td><td>${escapeHtml(p.province||'—')}</td>
     <td title="${escapeHtml(p.shop||'')}">${escapeHtml(p.shop||'—')}</td><td>${escapeHtml(p.channel||'—')}</td>
     <td><select class="partner-trainer-sel" data-id="${p.id}" ${canEdit?'':'disabled'} style="${selStyle}">${trainerOpts(p.trainerId)}</select></td>
@@ -15389,8 +15439,10 @@ document.addEventListener('change',async e=>{
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#partnerSysUpdateBtn'); if(b){e.preventDefault();updatePartnerFromSystem_();} });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#partnerExportBtn'); if(b){e.preventDefault();
   if(!partnerList.length){ alert('Chưa có dữ liệu đối tác.'); return; }
-  const aoa=[['Mã NV','Tên','SĐT','Khu vực','Tỉnh','Shop','Kênh','Trainer','Sale'],
-    ...partnerVisibleRows_().map(p=>[p.code,p.name,p.phone,p.region,p.province,p.shop,p.channel,p.trainerName,p.saleName])];
+  const f=partnerFilters_;
+  const rows=partnerVisibleRows_().filter(p=>!f.missingCode||!String(p.code??'').trim());
+  const aoa=[['Mã NV','Tên','SĐT','Khu vực','Tỉnh','Shop','Kênh','Trainer','Sale','ID OTraining','Đối soát Mã NV'],
+    ...rows.map(p=>[p.code||'',p.name,p.phone,p.region,p.province,p.shop,p.channel,p.trainerName,p.saleName,p.sourceId||'',p.code?'Đã có Mã NV':'Chưa có Mã NV'])];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'DoiTac');
   XLSX.writeFile(wb,'DanhSach_DoiTac.xlsx');
 } });
