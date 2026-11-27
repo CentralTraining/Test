@@ -3373,6 +3373,7 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
           <option value="trainer">Trainer</option>
           <option value="ganshop">Gán Shop</option>
           <option value="doitac">Đối tác</option>
+          <option value="pgtiktok">Kênh TikTok</option>
         </select>
       </div>
 
@@ -3464,6 +3465,54 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
           <tbody id="partnerBody"></tbody>
         </table></div>
         <div class="pagination-bar" id="partnerPagination"></div>
+      </div>
+      <style>
+        #dataSub-pgtiktok{min-width:0;}
+        #dataSub-pgtiktok .pgtt-table{min-width:1280px;}
+        #dataSub-pgtiktok .pgtt-table th,#dataSub-pgtiktok .pgtt-table td{width:auto;max-width:320px;white-space:normal;overflow-wrap:anywhere;vertical-align:top;}
+        #dataSub-pgtiktok .pgtt-filters input,#dataSub-pgtiktok .pgtt-filters select{font:inherit;font-size:var(--cap);padding:8px 10px;max-width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:#fff;}
+        #dataSub-pgtiktok .pgtt-table a{color:var(--green-dark);text-decoration:underline;}
+        #dataSub-pgtiktok .pgtt-filters input{min-width:220px;flex:1;}
+        #dataSub-pgtiktok .pagination-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+        .mobile-layout #dataSub-pgtiktok .pgtt-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto!important;}
+        .mobile-layout #dataSub-pgtiktok .pgtt-filters #pgTikTokSearch{grid-column:1/-1!important;}
+        .mobile-layout #dataSub-pgtiktok .pgtt-filters :is(input,select){width:100%!important;max-width:100%!important;min-width:0!important;font-size:12px!important;}
+        .mobile-layout #dataSub-pgtiktok .pgtt-table tr.mobile-pg-row{grid-template-rows:minmax(32px,auto)!important;}
+        .mobile-layout #dataSub-pgtiktok .pgtt-table td[data-mobile-full-label="Kênh TikTok"]{height:auto!important;line-height:18px!important;align-self:center;white-space:normal!important;overflow-wrap:anywhere;}
+      </style>
+      <div id="dataSub-pgtiktok" style="display:none;">
+        <div class="form-card" style="max-width:none;margin-bottom:16px;">
+          <h3 style="margin:0 0 10px;color:var(--green-dark);">Kênh TikTok PGs</h3>
+          <p class="section-desc">Danh sách PGs OPPO Đang làm trong tháng đang xem, theo dữ liệu nhân sự Dashboard. Kênh TikTok được ghép chính xác theo Code; một PG có thể có nhiều kênh.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="primary" id="pgTikTokSyncBtn">↻ Cập nhật kênh TikTok nhân sự</button>
+            <button type="button" class="secondary" id="pgTikTokExportBtn" disabled>⬇ Xuất Excel toàn miền Trung</button>
+            <button type="button" class="secondary" id="pgTikTokReloadBtn">↻ Tải dữ liệu đã lưu</button>
+          </div>
+          <p id="pgTikTokMessage" role="status" aria-live="polite" style="margin:12px 0 6px;color:var(--muted);"></p>
+          <p id="pgTikTokUpdated" class="section-desc" style="margin:6px 0 0;"></p>
+          <details style="margin-top:12px;">
+            <summary>Kết nối nguồn TikTok</summary>
+            <p class="section-desc" style="margin:10px 0;">Đã cấu hình nguồn miền Trung. Chỉ cần nhập mã phiên ứng dụng mới khi kết nối hết hạn; mã được mã hóa trên máy chủ. Không nhập Cookie Google.</p>
+            <a href="https://script.google.com/macros/s/AKfycbzvnvg6Tclc-hDskmpokoOSzN2d-9K-K5djaQpW9_dtNkzwrPwzvmdhwCx9YJWkJSBL/exec" target="_blank" rel="noopener noreferrer">Mở cổng cập nhật nhân sự khu vực ↗</a>
+            <form id="pgTikTokConnectForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+              <input id="pgTikTokSourceSession" type="password" autocomplete="off" aria-label="Mã phiên ứng dụng TikTok" placeholder="Mã phiên ứng dụng mới" required minlength="64" maxlength="64" style="width:min(360px,100%);box-sizing:border-box;">
+              <button type="submit" class="secondary" id="pgTikTokConnectBtn">Lưu kết nối &amp; cập nhật</button>
+            </form>
+          </details>
+        </div>
+        <div class="scope-filters pgtt-filters" style="flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <input id="pgTikTokSearch" type="search" aria-label="Tìm PG hoặc kênh TikTok" placeholder="Tìm Code, tên, shop, kênh TikTok…">
+          <select id="pgTikTokRegion" aria-label="Khu vực"><option value="">Tất cả khu vực</option></select>
+          <select id="pgTikTokTrainer" aria-label="Trainer"><option value="">Tất cả Trainer</option></select>
+          <select id="pgTikTokChannelState" aria-label="Tình trạng kênh"><option value="">Tất cả tình trạng kênh</option><option value="has">Đã có kênh</option><option value="none">Chưa có kênh hợp lệ</option><option value="unmatched">Code chưa khớp nguồn</option><option value="invalid">Kênh cần kiểm tra</option></select>
+        </div>
+        <p id="pgTikTokSummary" class="section-desc"></p>
+        <div class="table-scroll"><table class="pgtt-table">
+          <thead><tr><th>Code</th><th>Họ và Tên</th><th>Khu vực</th><th>Shop</th><th>Ngày vào</th><th>Thâm niên</th><th>Kênh TikTok</th><th>Trainer</th><th>Sale</th></tr></thead>
+          <tbody id="pgTikTokBody"><tr><td colspan="9" class="empty">Chọn Kênh TikTok để tải dữ liệu đã lưu.</td></tr></tbody>
+        </table></div>
+        <div id="pgTikTokPagination" class="pagination-bar"></div>
       </div>
     </div>
 
@@ -15120,7 +15169,140 @@ document.getElementById('dataSubSelect').addEventListener('change', (e)=>{
   document.getElementById('dataSub-ganshop').style.display = val==='ganshop' ? '' : 'none';
   const dt=document.getElementById('dataSub-doitac'); if(dt) dt.style.display = val==='doitac' ? '' : 'none';
   if(val==='doitac'){ try{ renderPartnerList_(); }catch(e){} }
+  document.getElementById('dataSub-pgtiktok').style.display=val==='pgtiktok'?'':'none';
+  if(val==='pgtiktok')pgTikTokLoad_(true);
 });
+/* PG TikTok directory: a separate snapshot; never writes HR or Trainer channel settings. */
+const PG_TIKTOK_KEY_='pgTikTokChannels:test';
+const PG_TIKTOK_FN_='pg-tiktok-directory-test';
+const pgTikTokState_={context:'',job:0,busy:false,ready:false,snapshot:null,rows:[],page:1,authCancel:null};
+const pgTikTokNorm_=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[Đđ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+const pgTikTokCode_=v=>String(v??'').normalize('NFKC').trim().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/^(\d+)\.0+$/,'$1');
+function pgTikTokContext_(){return JSON.stringify([session?.userId,session?.role,currentMonth]);}
+function pgTikTokSnapshot_(value){
+  if(value===null)return null;
+  if(!value||value.version!==1||value.source!=='pg-tiktok-regional-export'||value.scope!=='MIEN TRUNG'||!Array.isArray(value.rows)||!value.rows.length||!Number.isFinite(Date.parse(value.updatedAt))||!Number.isSafeInteger(value.audit?.pgRows)||value.audit.pgRows<1)throw Error('Dữ liệu kênh TikTok đã lưu không đúng mẫu.');
+  const codes=new Set();
+  for(const r of value.rows){if(!r||!r.code||pgTikTokCode_(r.code)!==r.code||codes.has(r.code)||!Array.isArray(r.channels)||!Array.isArray(r.invalidChannels)||r.channels.some(x=>typeof x!=='string'||!/^[a-z0-9_.]{2,24}$/.test(x))||r.invalidChannels.some(x=>typeof x!=='string'))throw Error('Dữ liệu kênh TikTok có Code hoặc kênh không hợp lệ.');codes.add(r.code);}
+  return value;
+}
+function pgTikTokRows_(personnel,cfg,snapshot){
+  if(!Array.isArray(personnel)||!cfg||!Array.isArray(cfg.trainers))throw Error('Chưa đọc đủ dữ liệu nhân sự Dashboard.');
+  const trainers=new Map(cfg.trainers.map(t=>[String(t.id),t])),channels=new Map((snapshot?.rows||[]).map(r=>[r.code,r]));
+  const regions=new Set(['binhdinh','danang','hue','nhatrang','vungtau','taynguyen']);
+  return personnel.filter(p=>p.brand==='OPPO'&&p.status==='Đang làm').map(p=>{
+    const trainer=trainers.get(String(p.trainerId)),region=String(p.area||trainer?.region||'').trim(),code=pgTikTokCode_(p.code),source=code?channels.get(code):null;
+    const joined=p.joinedAt?new Date(p.joinedAt):null;
+    return {code,name:String(p.name||''),region,shop:String(p.shop||''),joinedAt:joined&&Number.isFinite(joined.getTime())?joined.toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'',
+      seniority:p.seniority!==null&&p.seniority!==undefined&&String(p.seniority).trim()!==''&&Number.isFinite(Number(p.seniority))?Number(p.seniority)+' tháng':'',
+      trainerId:String(p.trainerId||''),trainerName:String(trainer?.name||''),sale:String(p.sale||''),channels:source?.channels||[],invalidChannels:source?.invalidChannels||[],matched:!!source};
+  }).filter(p=>regions.has(pgTikTokNorm_(p.region))).sort((a,b)=>a.region.localeCompare(b.region,'vi')||a.name.localeCompare(b.name,'vi')||a.code.localeCompare(b.code));
+}
+function pgTikTokMessage_(text,error=false){const el=document.getElementById('pgTikTokMessage');el.textContent=text;el.style.color=error?'var(--red)':'var(--muted)';}
+function pgTikTokButtons_(){
+  const st=pgTikTokState_,admin=isAdmin();
+  for(const id of ['pgTikTokSyncBtn','pgTikTokReloadBtn','pgTikTokConnectBtn'])document.getElementById(id).disabled=!admin||st.busy;
+  document.getElementById('pgTikTokExportBtn').disabled=!admin||st.busy||!st.ready||!st.snapshot||!st.rows.length||st.context!==pgTikTokContext_();
+}
+function pgTikTokRender_(){
+  const st=pgTikTokState_;if(!isAdmin()||st.context!==pgTikTokContext_()){pgTikTokButtons_();return;}
+  const get=id=>document.getElementById(id),search=pgTikTokNorm_(get('pgTikTokSearch').value),region=get('pgTikTokRegion').value,trainer=get('pgTikTokTrainer').value,channel=get('pgTikTokChannelState').value;
+  const rows=st.rows.filter(p=>(!region||pgTikTokNorm_(p.region)===region)&&(!trainer||p.trainerId===trainer)&&(!search||pgTikTokNorm_([p.code,p.name,p.shop,...p.channels].join(' ')).includes(search))&&
+    (!channel||channel==='has'&&p.channels.length||channel==='none'&&!p.channels.length||channel==='unmatched'&&!p.matched||channel==='invalid'&&p.invalidChannels.length));
+  const total=st.rows.length,has=st.rows.filter(p=>p.channels.length).length,missing=st.rows.filter(p=>!p.matched).length;
+  get('pgTikTokSummary').textContent=st.ready?`${total} PGs Đang làm · ${has} PGs có kênh · ${total-has} PGs chưa có kênh hợp lệ${missing?' · '+missing+' Code chưa khớp nguồn':''}. Đang hiển thị ${rows.length} PGs.`:'';
+  get('pgTikTokUpdated').textContent=st.snapshot?'Kênh cập nhật: '+new Date(st.snapshot.updatedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' · Hồ sơ nhân sự: '+currentMonth.split('-').reverse().join('/')+'.':st.ready?'Chưa có lần cập nhật kênh. Bấm “Cập nhật kênh TikTok nhân sự” để lấy dữ liệu nguồn.':'';
+  const pages=Math.max(1,Math.ceil(rows.length/25));st.page=Math.min(Math.max(1,st.page),pages);const start=(st.page-1)*25;
+  get('pgTikTokBody').innerHTML=rows.length?rows.slice(start,start+25).map(p=>{
+    const links=p.channels.map(id=>`<a href="https://www.tiktok.com/@${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">@${escapeHtml(id)} ↗</a>`).join('<br>');
+    const issues=p.invalidChannels.map(raw=>`<span style="color:var(--red)">Cần kiểm tra: ${escapeHtml(raw)}</span>`).join('<br>');
+    const empty=p.matched?'Chưa có kênh':st.snapshot?'Code chưa khớp nguồn':'Chưa cập nhật kênh';
+    return `<tr><td>${escapeHtml(p.code||'Chưa có Code')}</td><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.region)}</td><td>${escapeHtml(p.shop)}</td><td>${escapeHtml(p.joinedAt||'—')}</td><td>${escapeHtml(p.seniority||'—')}</td><td>${[links,issues].filter(Boolean).join('<br>')||'<span class="muted">'+empty+'</span>'}</td><td>${escapeHtml(p.trainerName||'—')}</td><td>${escapeHtml(p.sale||'—')}</td></tr>`;
+  }).join(''):`<tr><td colspan="9" class="empty">${st.busy?'Đang tải dữ liệu đã lưu…':st.ready?'Không có PGs phù hợp bộ lọc.':'Chưa đọc được dữ liệu.'}</td></tr>`;
+  get('pgTikTokPagination').innerHTML=rows.length?`<button type="button" class="secondary" data-pgtt-page="${st.page-1}" ${st.page===1?'disabled':''}>‹ Trước</button><span>Trang ${st.page}/${pages} · ${start+1}–${Math.min(start+25,rows.length)}/${rows.length}</span><button type="button" class="secondary" data-pgtt-page="${st.page+1}" ${st.page===pages?'disabled':''}>Sau ›</button>`:'';
+  pgTikTokButtons_();
+}
+function pgTikTokOptions_(){
+  const st=pgTikTokState_;
+  for(const [id,first,values] of [
+    ['pgTikTokRegion','Tất cả khu vực',Array.from(new Map(st.rows.map(p=>[pgTikTokNorm_(p.region),p.region])).entries())],
+    ['pgTikTokTrainer','Tất cả Trainer',Array.from(new Map(st.rows.filter(p=>p.trainerId).map(p=>[p.trainerId,p.trainerName||'Chưa xác định Trainer'])).entries())]]){
+    const el=document.getElementById(id),old=el.value;el.innerHTML='<option value="">'+first+'</option>'+values.sort((a,b)=>a[1].localeCompare(b[1],'vi')).map(([v,l])=>`<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`).join('');if(values.some(([v])=>v===old))el.value=old;
+  }
+}
+async function pgTikTokLoad_(force=false){
+  if(!isAdmin())return;
+  const st=pgTikTokState_,context=pgTikTokContext_();if(st.busy&&st.context===context)return;
+  if(!force&&st.ready&&st.context===context){pgTikTokRender_();return;}
+  const month=currentMonth,job=++st.job;
+  if(st.context!==context){st.rows=[];st.snapshot=null;st.ready=false;st.page=1;}
+  st.context=context;st.busy=true;pgTikTokMessage_('Đang tải hồ sơ và kênh đã lưu…');pgTikTokRender_();
+  try{
+    const keys=[PG_TIKTOK_KEY_,'pgs:'+month,'config'],saved=await dbGetMulti(keys);
+    if(!isAdmin()||context!==pgTikTokContext_()||job!==st.job)return;
+    if(keys.some(k=>!Object.hasOwn(saved,k)))throw Error('Chưa đọc đủ dữ liệu đã lưu. Hãy tải lại.');
+    const snapshot=pgTikTokSnapshot_(saved[PG_TIKTOK_KEY_]),rows=pgTikTokRows_(saved['pgs:'+month],saved.config,snapshot);
+    st.snapshot=snapshot;st.rows=rows;st.ready=true;pgTikTokOptions_();pgTikTokMessage_('Hồ sơ lấy từ Data nhân sự Dashboard. Nút xuất Excel luôn lấy toàn miền Trung, không theo bộ lọc trên bảng.');
+  }catch(err){if(context===pgTikTokContext_()&&job===st.job){st.ready=false;pgTikTokMessage_(err.message,true);}}
+  finally{if(job===st.job){st.busy=false;pgTikTokRender_();}}
+}
+async function pgTikTokToken_(){
+  let auth;try{auth=JSON.parse(sessionStorage.getItem('workshop_private_session')||'null');}catch{}
+  if(auth?.token&&auth.userId===session?.userId&&auth.expires>Date.now()+30000)return auth.token;
+  if(pgTikTokState_.authCancel)pgTikTokState_.authCancel();
+  return new Promise((resolve,reject)=>{
+    const context=pgTikTokContext_(),ov=document.createElement('div');ov.className='modal-overlay';ov.id='pgTikTokAuthOverlay';
+    ov.style.cssText='position:fixed;inset:0;z-index:260;background:#143a2b66;display:flex;align-items:center;justify-content:center;padding:16px;';
+    ov.innerHTML='<form style="background:#fff;border-radius:14px;padding:22px;width:min(380px,100%);box-sizing:border-box"><h3>Xác thực cập nhật kênh TikTok</h3><p>Nhập mật khẩu Dashboard của anh để cập nhật danh sách.</p><input type="password" autocomplete="current-password" aria-label="Mật khẩu Dashboard" required style="width:100%;box-sizing:border-box"><p role="alert" style="color:var(--red)"></p><button type="submit" class="primary">Xác thực</button> <button type="button" class="secondary">Hủy</button></form>';
+    const cancel=()=>{ov.remove();if(pgTikTokState_.authCancel===cancel)pgTikTokState_.authCancel=null;reject(Error('Đã hủy cập nhật kênh TikTok.'));};pgTikTokState_.authCancel=cancel;
+    ov.querySelector('[type=button]').onclick=cancel;
+    ov.querySelector('form').onsubmit=async e=>{e.preventDefault();const input=ov.querySelector('input'),btn=ov.querySelector('[type=submit]');btn.disabled=true;try{const token=await authorizeWorkshopNoibo_(session?.username,input.value);if(!isAdmin()||context!==pgTikTokContext_()||!ov.isConnected)throw Error('Tài khoản hoặc tháng đã thay đổi.');ov.remove();pgTikTokState_.authCancel=null;resolve(token);}catch(err){if(ov.isConnected){ov.querySelector('[role=alert]').textContent=err.message;btn.disabled=false;}}finally{input.value='';}};
+    document.body.appendChild(ov);ov.querySelector('input').focus();
+  });
+}
+async function pgTikTokSync_(sourceSession){
+  const st=pgTikTokState_;if(!isAdmin()||st.busy)return;
+  const context=pgTikTokContext_(),job=++st.job;st.context=context;st.busy=true;pgTikTokButtons_();pgTikTokMessage_('Đang cập nhật kênh TikTok từ nguồn miền Trung…');
+  try{
+    const token=await pgTikTokToken_();if(!isAdmin()||context!==pgTikTokContext_()||job!==st.job)return;
+    const res=await fetch(SUPABASE_URL+'/functions/v1/'+PG_TIKTOK_FN_,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+OTRAINING_ANON_KEY_},body:JSON.stringify({action:'sync',dashboardToken:token,...(sourceSession?{sourceSession}:{})}),signal:AbortSignal.timeout(80000)});
+    let out;try{out=await res.json();}catch{throw Error('Chưa đọc được phản hồi cập nhật TikTok. Hãy tải lại dữ liệu đã lưu để kiểm tra.');}
+    if(!isAdmin()||context!==pgTikTokContext_()||job!==st.job)return;
+    if(res.status===401)sessionStorage.removeItem('workshop_private_session');
+    if(!res.ok||!out.ok)throw Error(out.error||'Chưa cập nhật được kênh TikTok.');
+    const snapshot=pgTikTokSnapshot_(out.snapshot);
+    const month=currentMonth,saved=await dbGetMulti(['pgs:'+month,'config']);
+    if(!isAdmin()||context!==pgTikTokContext_()||job!==st.job)return;
+    st.rows=pgTikTokRows_(saved['pgs:'+month],saved.config,snapshot);st.snapshot=snapshot;st.ready=true;st.page=1;pgTikTokOptions_();
+    pgTikTokMessage_('Đã cập nhật và lưu kênh TikTok thành công. '+snapshot.audit.pgRows+' hồ sơ PG nguồn; '+st.rows.filter(p=>p.channels.length).length+'/'+st.rows.length+' PGs Đang làm trong Dashboard có kênh.');
+  }catch(err){if(context===pgTikTokContext_()&&job===st.job)pgTikTokMessage_(err.name==='TimeoutError'?'Chưa nhận được xác nhận cập nhật. Bấm Tải dữ liệu đã lưu để kiểm tra.':err.message,true);}
+  finally{document.getElementById('pgTikTokSourceSession').value='';if(job===st.job){st.busy=false;pgTikTokRender_();}}
+}
+function pgTikTokExport_(){
+  const st=pgTikTokState_;if(!isAdmin()||st.busy||!st.ready||!st.snapshot||!st.rows.length||st.context!==pgTikTokContext_())return;
+  if(typeof XLSX==='undefined'){pgTikTokMessage_('Thư viện Excel chưa tải xong. Anh thử lại sau ít giây.',true);return;}
+  const heads=['Code','Họ và Tên','Khu vực','Shop','Ngày vào','Thâm niên','Kênh TikTok','Trainer','Sale'];
+  const values=st.rows.map(p=>[p.code,p.name,p.region,p.shop,p.joinedAt,p.seniority,[...p.channels.map(x=>'https://www.tiktok.com/@'+x),...p.invalidChannels.map(x=>'Cần kiểm tra: '+x)].join(', '),p.trainerName,p.sale]);
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([heads,...values]);ws['!cols']=[{wch:15},{wch:28},{wch:18},{wch:52},{wch:14},{wch:15},{wch:65},{wch:25},{wch:25}];ws['!autofilter']={ref:ws['!ref']};
+  // Explicit string cells preserve leading-zero staff codes and never create Excel formulas.
+  XLSX.utils.book_append_sheet(wb,ws,'Kenh TikTok PGs');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([
+    ['Thông tin','Giá trị'],['Phạm vi','PGs OPPO Đang làm · toàn miền Trung'],['Tháng hồ sơ',currentMonth],['Nguồn hồ sơ','Data nhân sự Dashboard'],['Nguồn kênh','Cổng cập nhật nhân sự khu vực · ghép chính xác theo Code'],['Kênh cập nhật lúc',st.snapshot.updatedAt],['Số PGs',st.rows.length],['PGs có kênh',st.rows.filter(p=>p.channels.length).length],['Code chưa khớp nguồn',st.rows.filter(p=>!p.matched).length],['Bộ lọc trên bảng','Không áp dụng cho file toàn miền Trung']
+  ]),'Thong tin');
+  XLSX.writeFile(wb,'Kenh_TikTok_PGs_Mien_Trung_'+currentMonth+'.xlsx');
+  pgTikTokMessage_('Đã xuất Excel '+st.rows.length+' PGs toàn miền Trung. Kiểm tra mục Tải xuống của trình duyệt.');
+}
+function pgTikTokEnsure_(){
+  if(!isAdmin()){if(pgTikTokState_.authCancel)pgTikTokState_.authCancel();pgTikTokState_.job++;pgTikTokState_.busy=false;pgTikTokState_.ready=false;pgTikTokState_.rows=[];pgTikTokState_.snapshot=null;pgTikTokState_.context='';document.getElementById('pgTikTokBody').innerHTML='';pgTikTokButtons_();return;}
+  if(document.getElementById('dataSubSelect').value==='pgtiktok')pgTikTokLoad_();
+}
+document.getElementById('pgTikTokSyncBtn').onclick=()=>pgTikTokSync_();
+document.getElementById('pgTikTokReloadBtn').onclick=()=>pgTikTokLoad_(true);
+document.getElementById('pgTikTokExportBtn').onclick=pgTikTokExport_;
+document.getElementById('pgTikTokConnectForm').onsubmit=e=>{e.preventDefault();const input=document.getElementById('pgTikTokSourceSession'),value=input.value.trim();input.value='';if(!/^[a-fA-F0-9]{64}$/.test(value)){pgTikTokMessage_('Mã phiên ứng dụng cần đúng 64 ký tự. Không nhập Cookie Google.',true);return;}pgTikTokSync_(value);};
+for(const id of ['pgTikTokSearch','pgTikTokRegion','pgTikTokTrainer','pgTikTokChannelState'])document.getElementById(id).addEventListener(id==='pgTikTokSearch'?'input':'change',()=>{pgTikTokState_.page=1;pgTikTokRender_();});
+document.getElementById('pgTikTokPagination').addEventListener('click',e=>{const btn=e.target.closest('[data-pgtt-page]');if(btn&&!btn.disabled){pgTikTokState_.page=Number(btn.dataset.pgttPage);pgTikTokRender_();}});
+
 /* ===== DANH SÁCH ĐỐI TÁC (PG đối tác) từ otraining ===== */
 let partnerList = [];           // [{code,name,region,province,shop,channel,shopSize,trainerName,saleName}]
 let partnerPage = 1;
@@ -18495,6 +18677,7 @@ function currentTabId_(){
   return b ? b.dataset.tab : 'home';
 }
 function renderAll(){
+  pgTikTokEnsure_();
   if(typeof centerHrMount_==='function')centerHrMount_();
   // Tối ưu: CHỈ render tab đang xem (thay vì render mọi tab mỗi lần) -> nhanh hơn nhiều.
   const keepX = window.scrollX || 0;
@@ -19495,6 +19678,7 @@ function syncCompactPgRows_(table){
   if(type.kind==='event'){inline.splice(0,inline.length,name);['kenh','hr','khaosat',...(table.id==='workshopNoiboTable'?['xuatexcel']:[])].forEach(key=>add(items.find(x=>x.key===key)));}
   if(table.closest('#wsnbPeopleData')){inline.splice(0,inline.length,name);['thamgia','khaosat'].forEach(key=>add(items.find(x=>x.key===key)));}
   if(soList){inline.splice(0,inline.length,name);['sophone','hoanthanhtargetshop','mochoanthanhshop'].forEach(key=>add(items.find(x=>x.key===key)));}
+  if(table.classList.contains('pgtt-table')){inline.splice(0,inline.length,name);['code','kenhtiktok'].forEach(key=>add(items.find(x=>x.key===key)));layout=[{index:type.name,start:1,span:9},{index:0,start:10,span:5},{index:6,start:15,span:10}];}
   const order=x=>x===name?0:['code','codepg','codepgs','mapg','mapgs','manv','staffid','codeshop','storeid','idshop'].includes(x.key)?1:x.cell.querySelector('button,select,input')?3:2;
   inline.sort((a,b)=>order(a)-order(b));
   if(layout)inline.splice(0,inline.length,...layout.map(slot=>items[slot.index]).filter(Boolean));
