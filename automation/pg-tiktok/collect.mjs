@@ -35,7 +35,8 @@ async function scan(account,job){
     // yt-dlp's TikTok extractor maps repost_count to TikTok stats.shareCount/share_count.
     videos.push({id,day:posted,views:integer(entry.view_count),likes:integer(entry.like_count),comments:integer(entry.comment_count),shares:integer(entry.repost_count),hashtags:[...new Set(tags)].slice(0,100)});
   }
-  return {handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:entries.length<job.limitVideos&&!missingDates,secUid:typeof profile.channel_id==='string'?profile.channel_id:account.secUid,videos};
+  const secUid=[profile.channel_id,...entries.slice(0,3).map(v=>v.channel_id),account.secUid].find(v=>typeof v==='string'&&/^MS4[a-zA-Z0-9_-]{10,197}$/.test(v))||null;
+  return {handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:entries.length<job.limitVideos&&!missingDates,secUid,videos};
 }
 let job;
 try{
