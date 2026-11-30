@@ -19,16 +19,16 @@ function errorCode(error){
   const text=String(error?.stderr||error?.message||'');
   if(/private/i.test(text))return 'private';if(/not found|does not exist|not available|not exist/i.test(text))return 'not_found';if(/timed? ?out|timeout|ETIMEDOUT/i.test(text))return 'timeout';if(/blocked|captcha|403|429|Unable to extract secondary user ID|SSL/i.test(text))return 'blocked';return 'extractor_error';
 }
-async function ytdlp(url,limit,handle){
-  const {stdout}=await exec('python',[fileURLToPath(new URL('./read_public.py',import.meta.url)),url,handle,String(limit)],{timeout:45000,maxBuffer:12000000});
+async function ytdlp(url,limit,handle,secUid){
+  const {stdout}=await exec('python',[fileURLToPath(new URL('./read_public.py',import.meta.url)),url,handle,String(limit),secUid||''],{timeout:45000,maxBuffer:12000000});
   const value=JSON.parse(stdout);if(!value||!Array.isArray(value.entries))throw Error('INVALID_PROFILE_RESULT');return value;
 }
 async function scan(account,job){
   let profile,lastError;
   const urls=account.secUid?['tiktokuser:'+account.secUid,'https://www.tiktok.com/@'+account.handle]:['https://www.tiktok.com/@'+account.handle];
-  for(const url of urls){try{profile=await ytdlp(url,job.limitVideos,account.handle);break;}catch(error){lastError=error;if(/does not have any videos/i.test(String(error.stderr||error.message)))return {handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:true,videos:[]};}}
+  for(const url of urls){try{profile=await ytdlp(url,job.limitVideos,account.handle,account.secUid);break;}catch(error){lastError=error;if(/does not have any videos/i.test(String(error.stderr||error.message)))return {handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:true,videos:[]};}}
   if(!profile?.followerProfile&&account.knownVideos?.[0]){
-    try{const item=await ytdlp('https://www.tiktok.com/@'+account.handle+'/video/'+account.knownVideos[0],1,account.handle);if(item.followerProfile){if(!profile)profile={entries:[],posts_unknown:true};profile.followerProfile=item.followerProfile;}}catch{}
+    try{const item=await ytdlp('https://www.tiktok.com/@'+account.handle+'/video/'+account.knownVideos[0],1,account.handle,account.secUid);if(item.followerProfile){if(!profile)profile={entries:[],posts_unknown:true};profile.followerProfile=item.followerProfile;}}catch{}
   }
   if(job.followersOnly)return profile?.followerProfile?{handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:false,videos:[],followerProfile:profile.followerProfile}:{handle:account.handle,status:'failed',errorCode:errorCode(lastError)};
   if(!profile)return {handle:account.handle,status:'failed',errorCode:errorCode(lastError)};
