@@ -1,6 +1,7 @@
 // Public TikTok metadata collector. No video downloads, Google cookies, AI calls or public roster files.
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
 const exec=promisify(execFile),ENDPOINT='https://qruxqlsbhyhwiqjdkyyc.supabase.co/functions/v1/pg-channel-tracking-test';
 const day=ms=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));
 const integer=n=>Number.isSafeInteger(n)&&n>=0?n:null;
@@ -18,15 +19,20 @@ function errorCode(error){
   const text=String(error?.stderr||error?.message||'');
   if(/private/i.test(text))return 'private';if(/not found|does not exist|not available|not exist/i.test(text))return 'not_found';if(/timed? ?out|timeout|ETIMEDOUT/i.test(text))return 'timeout';if(/blocked|captcha|403|429|Unable to extract secondary user ID|SSL/i.test(text))return 'blocked';return 'extractor_error';
 }
-async function ytdlp(url,limit){
-  const {stdout}=await exec('python',['-m','yt_dlp','--no-warnings','-J','--flat-playlist','--playlist-end',String(limit),'--socket-timeout','12','--retries','1','--extractor-retries','1',url],{timeout:45000,maxBuffer:12000000});
+async function ytdlp(url,limit,handle){
+  const {stdout}=await exec('python',[fileURLToPath(new URL('./read_public.py',import.meta.url)),url,handle,String(limit)],{timeout:45000,maxBuffer:12000000});
   const value=JSON.parse(stdout);if(!value||!Array.isArray(value.entries))throw Error('INVALID_PROFILE_RESULT');return value;
 }
 async function scan(account,job){
   let profile,lastError;
   const urls=account.secUid?['tiktokuser:'+account.secUid,'https://www.tiktok.com/@'+account.handle]:['https://www.tiktok.com/@'+account.handle];
-  for(const url of urls){try{profile=await ytdlp(url,job.limitVideos);break;}catch(error){lastError=error;if(/does not have any videos/i.test(String(error.stderr||error.message)))return {handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:true,videos:[]};}}
+  for(const url of urls){try{profile=await ytdlp(url,job.limitVideos,account.handle);break;}catch(error){lastError=error;if(/does not have any videos/i.test(String(error.stderr||error.message)))return {handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:true,videos:[]};}}
+  if(!profile?.followerProfile&&account.knownVideos?.[0]){
+    try{const item=await ytdlp('https://www.tiktok.com/@'+account.handle+'/video/'+account.knownVideos[0],1,account.handle);if(item.followerProfile){if(!profile)profile={entries:[],posts_unknown:true};profile.followerProfile=item.followerProfile;}}catch{}
+  }
+  if(job.followersOnly)return profile?.followerProfile?{handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:false,videos:[],followerProfile:profile.followerProfile}:{handle:account.handle,status:'failed',errorCode:errorCode(lastError)};
   if(!profile)return {handle:account.handle,status:'failed',errorCode:errorCode(lastError)};
+  if(profile.posts_unknown)return {handle:account.handle,status:'failed',errorCode:'extractor_error',followerProfile:profile.followerProfile};
   const entries=profile.entries,seen=new Set(),videos=[];let missingDates=false;
   for(const entry of entries){
     const id=String(entry?.id||'');if(!/^\d{10,30}$/.test(id)||!Number.isFinite(entry.timestamp)){missingDates=true;continue;}
@@ -36,7 +42,7 @@ async function scan(account,job){
     videos.push({id,day:posted,views:integer(entry.view_count),likes:integer(entry.like_count),comments:integer(entry.comment_count),shares:integer(entry.repost_count),hashtags:[...new Set(tags)].slice(0,100)});
   }
   const secUid=[profile.channel_id,...entries.slice(0,3).map(v=>v.channel_id),account.secUid].find(v=>typeof v==='string'&&/^MS4[a-zA-Z0-9_-]{10,197}$/.test(v))||null;
-  return {handle:account.handle,status:'ok',from:job.from,to:job.to,postsComplete:entries.length<job.limitVideos&&!missingDates,secUid,videos};
+  return {handle:account.handle,status:'ok',followerProfile:profile.followerProfile,from:job.from,to:job.to,postsComplete:entries.length<job.limitVideos&&!missingDates,secUid,videos};
 }
 let job;
 try{
