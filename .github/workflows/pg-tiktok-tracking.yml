@@ -7,7 +7,12 @@ on:
       - .github/workflows/pg-tiktok-tracking.yml
       - automation/pg-tiktok/trigger.json
   schedule:
-    - cron: '*/15 * * * *'
+    # UTC: 23:00 = 06:00 Vietnam; 06:00 = 13:00 Vietnam (UTC+7).
+    - cron: '0 23 * * *'
+    - cron: '0 6 * * *'
+    # Queue continuation and delayed-schedule recovery; the backend claims each
+    # Vietnam date/time slot once, so these checks do not add daily scans.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
