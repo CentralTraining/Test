@@ -2845,6 +2845,33 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
 @media(max-width:1200px){.hct-summary>div{flex-direction:column;gap:3px}.hct-table .hct-name-col{width:248px}.hct-table{min-width:1000px!important}.hct-heading{gap:8px}}
 @media(max-width:700px){.hct-card{padding:12px 10px;border-radius:13px;margin-bottom:12px}.hct-heading{margin-bottom:10px;align-items:flex-start}.hct-title{gap:7px}.hct-icon{width:31px;height:31px;border-radius:9px;font-size:23px}.hct-title h3{font-size:15px}.hct-title p{font-size:10px}.hct-remind{font-size:10px;padding:6px 8px;border-radius:8px}.hct-summary{padding:9px 0;margin-bottom:10px}.hct-summary>div{padding:0 8px;gap:3px}.hct-summary strong{font-size:21px}.hct-summary span{font-size:9px;line-height:1.4}.hct-toolbar{gap:7px}.hct-chip{font-size:10px;padding:6px 7px}.hct-chip span{font-size:9px}.hct-today-key{font-size:9px}.hct-table{min-width:780px!important}.hct-table .hct-name-col{width:185px!important}.hct-table .hct-date-col,.hct-table .hct-state-col,.hct-table thead th:nth-child(2),.hct-table thead th:nth-child(3),.hct-table .hct-date-cell,.hct-table .hct-state-cell{display:none!important;width:0!important}.hct-table .hct-campaign-cell{padding:9px 9px!important}.hct-campaign-cell>strong{font-size:10px}.hct-campaign-meta{font-size:8px;gap:4px}.hct-group{font-size:8px}.hct-mobile-dates{display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:8px;line-height:1.5;color:#8d9d91;margin-top:4px;font-weight:400}.hct-mobile-dates strong{font-weight:600;color:#627b69}.hct-mobile-dates .hct-date-arrow{display:inline}.hct-mobile-state{display:flex;align-items:center;gap:4px;margin-top:4px}.hct-mobile-state .hct-status{font-size:8px;padding:2px 4px}.hct-mobile-state>small{font-size:8px;margin:0}.hct-track{height:100px}.hct-bar{top:41px}.hct-footer{font-size:8px;display:block}.hct-footer>span:last-child{display:block;max-width:none;text-align:left;margin-top:4px}.hct-no-date{font-size:9px}.hct-dialog-header{padding:16px}.hct-dialog-header h3{font-size:18px}.hct-dialog-body{padding:13px 16px}.hct-dialog-actions{padding:12px 16px 15px}}
 @media(prefers-reduced-motion:reduce){.hct-card,.hct-dialog{scroll-behavior:auto}}
+/* Compact disclosure: keep the Home header visible; contain the calendar scroll. */
+.hct-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.hct-card[data-expanded="false"] .hct-heading{margin-bottom:0}
+.hct-content[hidden]{display:none!important}
+.hct-content{min-width:0;max-width:100%}
+.hct-title>div{min-width:0}.hct-title h3,.hct-title p{overflow-wrap:anywhere}
+.hct-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:7px;min-width:0}
+.hct-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 11px;border:1px solid #cfe4d7;border-radius:10px;background:#f5faf7;color:#258154;font:inherit;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.hct-toggle svg{display:block;flex-shrink:0}.hct-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+#homeCampaignTimeline .hct-campaign-link{display:block;max-width:100%;min-width:0;min-height:0!important;border:0;background:none;color:inherit;padding:0!important;font:inherit;font-weight:inherit;line-height:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;border-radius:3px;cursor:pointer}
+#homeCampaignTimeline .hct-campaign-link:hover{color:#168a53;text-decoration:underline}
+.hct-track .hct-bar{min-height:0!important;padding:0!important;cursor:pointer}
+.hcd-dialog{box-sizing:border-box;width:min(680px,calc(100vw - 24px));max-width:680px;max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid #dce9e1;border-radius:17px;background:white;color:#294534;overflow:auto;font:inherit;box-shadow:0 20px 90px #12392630}.hcd-dialog::backdrop{background:#14372b75;backdrop-filter:blur(3px)}
+.hcd-dialog>header{display:flex!important;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px;background:#f2f9f5;border-bottom:1px solid #e4eee7;position:static!important}.hcd-dialog>header>div{min-width:0}.hcd-dialog header p{margin:0 0 5px;font-size:10px;color:#829689}.hcd-dialog h3{font-size:18px;line-height:1.4;margin:0 0 7px;color:#27553b;overflow-wrap:anywhere}.hcd-dialog header span{font-size:12px;color:#6a8c76}.hcd-dialog header button{width:32px;height:32px;min-height:32px;padding:0;font-size:23px;flex-shrink:0;border:1px solid #d7e7dc;background:white;border-radius:9px;color:#5c7b66;cursor:pointer}.hcd-body{padding:18px 20px}.hcd-body select{max-width:100%;width:100%;margin-bottom:13px;font:inherit;font-size:12px}.hcd-body select[hidden]{display:none!important}.hcd-scope{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:13px}.hcd-scope>div{display:grid;gap:3px}.hcd-scope strong{font-size:13px}.hcd-scope span{font-size:11px;color:#7e9384}.hcd-scope .hcd-total{padding:7px 9px;background:#eaf7ef;border-radius:7px;font-weight:700;color:#278650}.hcd-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hcd-metrics article{min-width:0;padding:13px;border:1px solid #e5eee7;border-radius:11px;background:#fbfdfb}.hcd-metrics article>span{display:block;font-size:11px;color:#6a8372;margin-bottom:8px;overflow-wrap:anywhere}.hcd-metrics article>strong{display:block;font-size:24px;color:#2b563a}.hcd-metrics strong small{font-size:11px;font-weight:500;color:#8da091}.hcd-metrics article>small{display:block;font-size:10px;color:#8b9d8e;line-height:1.5}.hcd-track{height:5px;background:#e9f0ea;border-radius:8px;overflow:hidden;margin:9px 0 7px}.hcd-track i{display:block;height:100%;background:#3ca66a}.hcd-notes{padding:0 0 0 16px;margin:14px 0;color:#839486;font-size:11px;line-height:1.65}.hcd-notes li+li{margin-top:5px}.hcd-notice,.hcd-error{font-size:12px;line-height:1.6;color:#8b9a8f}.hcd-error{color:#b16d55}.hcd-read-time{font-size:9px;color:#9bab9e;margin:12px 0 0}.hcd-dialog>footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:13px 20px 17px;border-top:1px solid #eaf0eb}.hcd-dialog>footer button{font:inherit;font-size:12px;padding:9px 12px;border-radius:9px;min-height:38px}
+@media(max-width:430px){.hcd-dialog>header{padding:15px;gap:8px}.hcd-dialog h3{font-size:16px}.hcd-body{padding:15px}.hcd-dialog>footer{padding:12px 15px 15px}.hcd-metrics{gap:8px}.hcd-metrics article{padding:10px}.hcd-metrics article>strong{font-size:21px}.hcd-metrics strong small{font-size:10px}}
+@media(max-width:700px){
+ .hct-card .hct-heading{display:grid;grid-template-columns:minmax(0,1fr) 38px;align-items:center;gap:8px}
+ .hct-card .hct-title{grid-column:1;grid-row:1;min-width:0;max-width:100%;gap:7px}
+ .hct-actions{display:contents}
+ .hct-card .hct-toggle{grid-column:2;grid-row:1;width:38px;height:38px;min-height:38px;padding:8px;border-radius:10px}
+ .hct-toggle>span{display:none}
+ .hct-card .hct-remind{grid-column:1/-1;grid-row:2;justify-self:start;max-width:100%;box-sizing:border-box}
+ .hct-card[data-expanded="false"] .hct-remind{display:none}
+ .hct-content .hct-scroll{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-x:auto!important;touch-action:pan-x pan-y}
+ .hct-table .hct-name-col{width:clamp(155px,46vw,185px)!important}
+ .hct-campaign-cell>strong{font-size:11px}.hct-mobile-dates{font-size:9px}
+}
 
 </style>
 </head>
@@ -19614,13 +19641,153 @@ let homeRegionFilter_ = '', homeSortMode_ = 'total';
 let homeProgressCache_ = {};
 let homeRenderRequestId_ = 0;
 let homeDataRevision_ = 0;
+/* Read-only campaign detail, scoped to the signed-in Trainer. No monthly imports or writes. */
+const HomeCampaignDetail=(()=>{
+ 'use strict';
+ const state={id:'',trainerId:'',owner:'',request:0,returnFocus:null};
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const owner=()=>session?JSON.stringify([session.userId,session.role,session.trainerId,session.region]):'';
+ const number=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))&&Number(x)>=0?Number(x):null;
+ const array=x=>Array.isArray(x)?x:null;
+ const object=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:null;
+ const normalize=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const sum=(rows,key)=>rows.reduce((n,r)=>n+(number(r[key])||0),0);
+ const cell=(label,actual,target,unit='lượt')=>({label,actual:number(actual),target:number(target),unit});
+ function summary(metrics){
+  const assigned=metrics.filter(m=>m.target>0),known=assigned.filter(m=>m.actual!==null);
+  return {pct:assigned.length&&known.length===assigned.length&&!metrics.some(m=>m.actual===null||m.target===null)?Math.round(known.reduce((n,m)=>n+Math.min(100,m.actual/m.target*100),0)/known.length):null,assigned:assigned.length};
+ }
+ async function progress(camp,trainer,values){
+  const id=camp.id,month=camp.month,tid=trainer.id,sub=campaignSubtype(camp),rec=object(values['records:'+month])?.[tid]||{};
+  const siblings=(values.campaigns||[]).filter(c=>c.month===month&&c.group===camp.group&&campaignSubtype(c)===sub);
+  const notes=[],metrics=[];const list=k=>array(values[k]);const map=k=>object(values[k]);
+  if(camp.group==='noibo'&&sub==='pgsdev'){
+   if(siblings.length!==1)notes.push('Coaching đang lưu theo tháng; chưa thể tách chính xác giữa nhiều chiến dịch PGs Dev.');
+   else {
+    const roster=list('onoffRoster'),pgs=list('pgs:'+month),surveys=list('surveyResponses:'+month),newSurveys=list('surveyResponsesNew:'+month),pending=list('pendingTargetAdjustments')||[];
+    let newActual=null,newTarget=null;
+    if(roster&&pgs){
+     const inMonth=r=>{if(r.trainerId!==tid||!r.joinedAt)return false;const d=new Date(r.joinedAt);if(!Number.isFinite(d.getTime()))return false;const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Saigon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),part=k=>parts.find(p=>p.type===k)?.value;return part('year')+'-'+part('month')===month&&Number(part('day'))<25;};
+     const byCode=new Map(pgs.map(p=>[String(p.code||''),p])),valid=roster.filter(r=>inMonth(r)&&r.status==='On'),codes=new Set(valid.filter(r=>r.code).map(r=>String(r.code).trim())),names=new Set(valid.map(r=>String(r.name||'').normalize('NFC').trim().toUpperCase()));
+     newActual=newSurveys?newSurveys.filter(r=>r.trainerId===tid&&(String(r.code||'').trim()?codes.has(String(r.code).trim()):names.has(String(r.pgName||'').normalize('NFC').trim().toUpperCase()))).length:null;
+     newTarget=pending.some(r=>r.trainerId===tid&&r.month===month)?number(rec.pgMoiTarget):roster.filter(r=>inMonth(r)&&(String(r.devStatusNote||'').trim()||byCode.get(String(r.code))?.status||'Đang làm')==='Đang làm').length*2;
+    }
+    metrics.push(cell('Coaching PGs mới',newActual,newTarget),cell('Coaching PGs 0★/1★',surveys?surveys.filter(r=>r.trainerId===tid).length:null,rec.pg01Target));
+    notes.push('Chỉ số Coaching theo kỳ '+monthLabel(month)+', cùng nguồn đang dùng trên Home/KPI.');
+   }
+  }else if(camp.group==='noibo'&&sub==='workshop'){
+   const target=list('workshopTargetRows:'+id),actual=list('workshopActualRows:'+id),mine=target?.filter(r=>r.trainerId===tid),done=actual?.filter(r=>r.trainerId===tid&&(r.done===true||['DONE','HOANTHANH','COMPLETED','COMPLETE'].includes(normalize(r.status))));
+   metrics.push(cell('Số buổi',done?done.length:null,mine?mine.length:null,'buổi'),cell('Học viên',done?sum(done,'actualStudents'):null,mine?sum(mine,'expectedStudents'):null,'HV'));
+   if(!target||!actual)notes.push('Chưa có đủ Target/kết quả riêng của chiến dịch này. Không dùng số Workshop tổng của tháng để thay thế.');
+  }else if(camp.group==='noibo'&&['testonline','tuvanai_checkshop'].includes(sub)){
+   const key=(sub==='testonline'?'frequencyProgress:':'aiCheckProgress:')+id,source=map(key);
+   let target=null;
+   if(month===currentMonth){
+    try{
+     let auth;try{auth=JSON.parse(sessionStorage.getItem('workshop_private_session')||'null');}catch{}
+     if(!auth?.token||auth.userId!==session?.userId||auth.expires<=Date.now()+30000)throw Error('Cần mở mục KPI và xác thực lại quyền đọc phạm vi Target.');
+     await loadFrequencyTargetScopes_(month,true);
+     const scope=frequencyTargetScope_(camp),fresh=list('pgs:'+month);if(!fresh)throw Error('Chưa đọc được danh sách PG của kỳ chiến dịch.');
+     const codes=scope.mode==='list'?new Set(scope.codes):null,identities=new Map(),seen=new Set();
+     for(const p of fresh){const key=frequencyTargetCode_(p.code||p.id);if(!identities.has(key))identities.set(key,new Set());identities.get(key).add(JSON.stringify([p.name,p.trainerId,p.brand,p.status]));}
+     target=fresh.filter(p=>{const key=frequencyTargetCode_(p.code||p.id),tr=trainerOf(p.trainerId);if(!key||identities.get(key).size!==1||p.trainerId!==tid||p.brand!=='OPPO'||p.status!=='Đang làm'||!tr?.region||(isTrainer()&&tr.region!==session.region)||codes&&!codes.has(key)||seen.has(key))return false;seen.add(key);return true;});
+    }catch(e){notes.push(e.message||'Chưa xác minh được danh sách PG tính Target.');}
+   }else notes.push('Chiến dịch thuộc kỳ '+monthLabel(month)+'. Cần mở đúng kỳ trong mục KPI để đối chiếu danh sách PG tính Target.');
+   const threshold=campaignFrequencyX_(camp),code=p=>frequencyPgKey_(p);
+   if(sub==='testonline')metrics.push(cell('PG đạt ≥ '+threshold+' lần',source&&target?target.filter(p=>(number(source[code(p)])||0)>=threshold).length:null,target?target.length:null,'PG'));
+   else {
+    metrics.push(cell('PG tư vấn AI đạt ≥ '+threshold+' lần',source&&target?target.filter(p=>(number(source[code(p)]?.aiCount)||0)>=threshold).length:null,target?target.length:null,'PG'));
+    metrics.push(cell('PG Check shop Pass',source&&target?target.filter(p=>source[code(p)]?.checkPass===true).length:null,target?target.length:null,'PG'));
+   }
+   if(!source)notes.push('Chưa có dữ liệu kết quả của chiến dịch này.');
+   notes.push('Chỉ tính PG OPPO Đang làm, đúng Trainer và đúng danh sách Target đã được lưu.');
+  }else if(camp.group==='doitac'&&['workshop','hub'].includes(sub)){
+   const targets=map('partnerTrainingTargets:'+id),actuals=map('partnerTrainingActuals:'+id);
+   const regionValue=source=>source?Object.entries(source).find(([r])=>normalize(r)===normalize(trainer.region))?.[1]||{}:null;
+   const t=regionValue(targets),a=regionValue(actuals),participants=list('wsDoitacParticipants:'+id);
+   metrics.push(cell('Số buổi · khu vực',a?(number(a.sessions)||0):null,t?(number(t.sessions)||0):null,'buổi'),cell('Học viên · khu vực',a?(number(a.students)||0):null,t?(number(t.students)||0):null,'HV'));
+   if(participants&&a){const done=participants.filter(p=>normalize(p['Khu vực']||p['Khu Vực'])===normalize(trainer.region)&&['DALAM','DONE','HOANTHANH'].includes(normalize(p['Khảo sát']||p['Khao sat']))).length;metrics.push(cell('Khảo sát · khu vực',done,Math.round((number(a.students)||0)*.8)));}
+   notes.push('SỐ LIỆU CHUNG KHU VỰC '+trainer.region+'. Chiến dịch này chưa phân bổ kết quả riêng cho từng Trainer.');
+   if(!targets||!actuals)notes.push('Chưa có đủ Target hoặc kết quả của khu vực cho chiến dịch này.');
+  }else if(camp.group==='doitac'&&sub==='ftf'){
+   const shops=list('ftfShopList:'+month);
+   if(siblings.length!==1)notes.push('Danh sách Shop FTF đang lưu chung theo tháng; chưa thể tách chính xác giữa nhiều chiến dịch FTF.');
+   else if(!shops)notes.push('Chưa có danh sách Shop FTF của kỳ này.');
+   else {
+    const cfg=ftfDemoConfig_(camp),selected=Array.isArray(cfg.metrics)?cfg.metrics:FTF_DEMO_METRICS_.map(m=>m.key);
+    for(const channel of ['MWG','K.A']){
+     const own=shops.filter(s=>s.trainerId===tid&&channelGroup(s.channel)===channel),suffix=channel==='MWG'?'MWG':'KA',hr=sum(own,'hrActual');
+     const defs=[['ftfShop','Shop',own.filter(s=>s.status==='DONE').length,own.length,'shop'],['ftfHr','Học viên',hr,sum(own,'hrTarget'),'HV'],['ftfBaiTest','Pass Test',sum(own,'testPass'),sum(own,'testTotal'),'lượt'],['ftfTuVanAI','Tư vấn AI',sum(own,'aiDone'),0,'lượt'],['ftfKhaoSat','Khảo sát',sum(own,'surveyDone'),hr,'lượt']];
+     for(const [key,label,a,fallback,unit] of defs)if(selected.includes(key)){const target=key==='ftfKhaoSat'?hr:(rec[key+'Target_'+suffix]!==undefined?rec[key+'Target_'+suffix]:fallback);metrics.push(cell(channel+' · '+label,a,target,unit));}
+     if(selected.includes('ftfHrPassDemo')){
+      let count=null;
+      if(month===currentMonth){try{await loadFtfDemoState_(camp);count=ftfDemoCountFor_([tid],channel,camp);}catch{count=null;}}
+      metrics.push(cell(channel+' · HV Pass Demo',count,cfg.demoTargets?.[tid]?.[channel==='MWG'?'MWG':'KA']??null,'HV'));
+      if(count===null)notes.push(channel+': Chưa có nguồn Demo đủ xác nhận cho chiến dịch này.');
+     }
+    }
+    notes.push('Shop do đúng Trainer phụ trách; Target theo K.A/MWG. Target khảo sát bằng số HR thực tế.');
+   }
+  }else if(camp.group==='truyenthong'){
+   const targets=map('mediaTargets:'+id);let target=targets&&Object.hasOwn(targets,tid)?targets[tid]:null,actual=null;
+   if(target===null&&siblings.length===1&&rec.ttTarget!==undefined)target=rec.ttTarget;
+   if(sub==='doitac'){
+    const assignments=list('shopTrainerMap'),partners=list('partnerList'),emps=list('mediaDoitacEmps:'+id);
+    if(assignments&&partners&&emps){const shops=new Set(assignments.filter(s=>s.trainerId===tid).map(s=>normalize(s.shopName||s.shopId))),byCode=new Map(partners.map(p=>[String(p.code||'').trim(),p]));actual=emps.reduce((n,e)=>{const p=byCode.get(String(e.code||'').trim());return n+(p&&shops.has(normalize(p.shop))?(number(e.approved)||0):0);},0);}
+   }else {const responses=list('mediaResponses:'+id);if(responses)actual=responses.filter(r=>r.trainerId===tid).length;}
+   metrics.push(cell('Bài truyền thông',actual,target,'bài'));
+   if(actual===null||target===null)notes.push('Chưa có đủ nguồn kết quả/Target riêng của chiến dịch này.');
+  }else notes.push('Chưa có bộ chỉ số theo chiến dịch cho hạng mục này. Vui lòng đối chiếu tại mục KPI.');
+  return {metrics,notes:[...new Set(notes)],...summary(metrics)};
+ }
+ function keys(c){const sub=campaignSubtype(c),base=['campaigns','records:'+c.month];if(c.group==='noibo'&&sub==='pgsdev')return [...base,'pgs:'+c.month,'onoffRoster','pendingTargetAdjustments','surveyResponses:'+c.month,'surveyResponsesNew:'+c.month];if(c.group==='noibo'&&sub==='workshop')return [...base,'workshopTargetRows:'+c.id,'workshopActualRows:'+c.id];if(c.group==='noibo'&&['testonline','tuvanai_checkshop'].includes(sub))return [...base,'pgs:'+c.month,(sub==='testonline'?'frequencyProgress:':'aiCheckProgress:')+c.id];if(c.group==='doitac'&&sub==='ftf')return [...base,'ftfShopList:'+c.month];if(c.group==='doitac'&&['workshop','hub'].includes(sub))return [...base,'partnerTrainingTargets:'+c.id,'partnerTrainingActuals:'+c.id,'wsDoitacParticipants:'+c.id];if(c.group==='truyenthong')return sub==='doitac'?[...base,'shopTrainerMap','partnerList','mediaTargets:'+c.id,'mediaDoitacEmps:'+c.id]:[...base,'mediaTargets:'+c.id,'mediaResponses:'+c.id];return base;}
+ function close(){state.request++;const dialog=document.getElementById('homeCampaignDetailDialog');if(dialog?.open)dialog.close();document.getElementById('homeCampaignDetailProgress')?.replaceChildren();state.id='';state.owner='';}
+ function header(c){
+  const d=HomeCampaignTimeline.range(c),r=d.kind==='dated'?HomeCampaignTimeline.format(d.start,true)+' → '+HomeCampaignTimeline.format(d.end,true):d.reason;
+  document.getElementById('homeCampaignDetailTitle').textContent=c.name;
+  document.getElementById('homeCampaignDetailMeta').textContent=[monthLabel(c.month),CAMPAIGN_GROUP_LABELS[c.group]||c.group,campaignSubtypeLabel(c.group,campaignSubtype(c))].join(' · ');
+  document.getElementById('homeCampaignDetailDates').textContent=r;
+ }
+ async function load(){
+  const request=++state.request,campaign=campaigns.find(c=>String(c.id)===state.id),captured=owner(),box=document.getElementById('homeCampaignDetailProgress');
+  const still=()=>request===state.request&&captured===owner()&&document.getElementById('homeCampaignDetailDialog')?.open;
+  const trainerId=isTrainer()?session.trainerId:(isAdmin()?document.getElementById('homeCampaignDetailTrainer').value:'');
+  if(!campaign||!captured||captured!==state.owner)return close();
+  state.trainerId=trainerId;
+  if(!trainerId){box.innerHTML='<p class="hcd-notice">'+(isAdmin()?'Chọn Trainer để xem tiến độ được giao.':'Đăng nhập tài khoản Trainer để xem tiến độ cá nhân.')+'</p>';return;}
+  const trainer=config.trainers.find(t=>t.id===trainerId);
+  if(!trainer||isTrainer()&&trainer.id!==session.trainerId){box.textContent='Chưa xác định được Trainer phụ trách.';return;}
+  box.innerHTML='<p class="hcd-notice" role="status">Đang đọc tiến độ theo đúng chiến dịch…</p>';
+  try{
+   const values=await dbGetMulti(keys(campaign));if(!still())return;
+   const fresh=Array.isArray(values.campaigns)?values.campaigns.find(c=>c.id===campaign.id&&c.month===campaign.month):null;if(!fresh)throw Error('Chiến dịch đã thay đổi. Hãy tải lại Home.');
+   const result=await progress(fresh,trainer,values);if(!still())return;header(fresh);
+   const show=x=>x===null?'—':Number(x).toLocaleString('vi-VN',{maximumFractionDigits:1});
+   box.innerHTML=`<div class="hcd-scope"><div><strong>${esc(trainer.name)}</strong><span>${esc(trainer.region)}</span></div><span class="hcd-total">${result.pct===null?'Chưa đủ Target/kết quả':result.pct+'% tiến độ'}</span></div>${result.metrics.length?`<div class="hcd-metrics">${result.metrics.map(m=>{const p=m.target>0&&m.actual!==null?Math.round(m.actual/m.target*1000)/10:null;return `<article><span>${esc(m.label)}</span><strong>${show(m.actual)} <small>/ ${show(m.target)} ${esc(m.unit)}</small></strong><div class="hcd-track"><i style="width:${p===null?0:Math.max(0,Math.min(100,p))}%"></i></div><small>${p===null?(m.target===0?'Chưa có Target được giao':'Chưa đủ dữ liệu đối soát'):show(p)+'% · Còn '+show(Math.max(0,m.target-m.actual))+' '+esc(m.unit)}</small></article>`;}).join('')}</div>`:''}<ul class="hcd-notes">${result.notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul><p class="hcd-read-time">Đọc dữ liệu lúc ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Saigon'})}</p>`;
+  }catch(e){if(still())box.innerHTML='<p class="hcd-error" role="alert">'+esc(e.message||'Chưa đọc được tiến độ. Bấm Làm mới để thử lại.')+'</p>';}
+ }
+ function open(id){
+  if(!session)return;const c=campaigns.find(c=>String(c.id)===String(id));if(!c)return;
+  close();state.id=String(c.id);state.owner=owner();state.returnFocus=document.activeElement;header(c);
+  const select=document.getElementById('homeCampaignDetailTrainer');select.hidden=!isAdmin();
+  select.innerHTML='<option value="">Chọn Trainer để xem tiến độ</option>'+(isAdmin()?config.trainers.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${esc(t.region)}</option>`).join(''):'');
+  document.getElementById('homeCampaignDetailDialog').showModal();load();
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+  const dialog=document.getElementById('homeCampaignDetailDialog');dialog.addEventListener('click',event=>{if(event.target.closest('[data-hcd-close]'))close();if(event.target.closest('[data-hcd-refresh]'))load();});
+  dialog.addEventListener('close',()=>{state.request++;if(state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null;});
+  document.getElementById('homeCampaignDetailTrainer').addEventListener('change',load);
+ });
+ return Object.freeze({open,close,progress,summary});
+})();
+
 /* Home monthly campaign plan. Read-only: dates come exclusively from campaign names.
    Date arithmetic uses calendar days in Asia/Saigon, independent of the browser timezone. */
 const HomeCampaignTimeline = (() => {
   'use strict';
   const DAY = 86400000;
   const GROUPS = {noibo:'Nội bộ',doitac:'Đối tác',truyenthong:'Truyền thông'};
-  const state = {group:'',owner:'',seen:'',timer:null,tick:null,returnFocus:null,bound:false};
+  const state = {group:'',expanded:false,owner:'',seen:'',timer:null,tick:null,returnFocus:null,bound:false};
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function owner() { return session ? JSON.stringify([session.userId,session.role,session.trainerId||'']) : ''; }
   function day(y,m,d) {
@@ -19716,7 +19883,7 @@ const HomeCampaignTimeline = (() => {
     const title=`${row.campaign.name}: ${format(row.start,true)} → ${format(row.end,true)}. ${row.status.label}.`;
     const clippedStart=row.start<bounds.start,clippedEnd=row.end>bounds.end;
     const label=last-first>=5?`${clippedStart?'← ':''}${format(first)} – ${format(last)}${clippedEnd?' →':''}`:'';
-    return `<div class="hct-bar hct-bar-${group} ${['soon','due'].includes(row.status.key)?'hct-bar-urgent':''} ${row.status.key==='past'?'hct-bar-past':''} ${clippedStart?'hct-continues-left':''} ${clippedEnd?'hct-continues-right':''}" style="left:${left}%;width:${width}%" title="${esc(title)}" aria-label="${esc(title)}"><i class="hct-start-dot" aria-hidden="true"></i><b>${esc(label)}</b><i class="hct-end-dot" aria-hidden="true"></i></div>`;
+    return `<button type="button" data-hct-campaign="${esc(row.campaign.id)}" class="hct-bar hct-bar-${group} ${['soon','due'].includes(row.status.key)?'hct-bar-urgent':''} ${row.status.key==='past'?'hct-bar-past':''} ${clippedStart?'hct-continues-left':''} ${clippedEnd?'hct-continues-right':''}" style="left:${left}%;width:${width}%" title="${esc(title)}" aria-label="Xem thông tin và tiến độ: ${esc(title)}"><i class="hct-start-dot" aria-hidden="true"></i><b>${esc(label)}</b><i class="hct-end-dot" aria-hidden="true"></i></button>`;
   }
   function render() {
     const host=document.getElementById('homeCampaignTimeline');
@@ -19735,14 +19902,16 @@ const HomeCampaignTimeline = (() => {
     }).join('');
     const chips=[['','Tất cả'],...Object.entries(GROUPS)].map(([key,label])=>`<button type="button" data-hct-group="${key}" class="hct-chip ${state.group===key?'is-active':''}" aria-pressed="${state.group===key}">${label}<span>${key?all.filter(r=>r.campaign.group===key).length:all.length}</span></button>`).join('');
     const dateText=r=>r.kind==='dated'?`<span>${format(r.start,true)}</span><span class="hct-date-arrow" aria-hidden="true">→</span><strong>${format(r.end,true)}</strong>`:`<span>${r.kind==='missing'?'Chưa có lịch':'Ngày chưa hợp lệ'}</span>`;
-    host.innerHTML=`<div class="hct-heading"><div class="hct-title"><span class="hct-icon" aria-hidden="true">▦</span><div><h3 id="homeTimelineTitle">Timeline chiến dịch tháng</h3><p>${esc(monthLabel(currentMonth))} · Lịch chung cho đội ngũ Trainer</p></div></div><button type="button" class="hct-remind" data-hct-reminders>◷ Nhắc deadline${warnings(campaigns,now).length?` <span>${warnings(campaigns,now).length}</span>`:''}</button></div>
+    host.dataset.expanded=String(state.expanded);
+    host.innerHTML=`<div class="hct-heading"><div class="hct-title"><span class="hct-icon" aria-hidden="true">▦</span><div><h3 id="homeTimelineTitle">Timeline chiến dịch tháng</h3><p>${esc(monthLabel(currentMonth))} · ${all.length} chiến dịch</p></div></div><div class="hct-actions"><button type="button" class="hct-remind" data-hct-reminders>◷ Nhắc deadline${warnings(campaigns,now).length?` <span>${warnings(campaigns,now).length}</span>`:''}</button><button type="button" class="hct-toggle" data-hct-toggle aria-expanded="${state.expanded}" aria-controls="homeCampaignTimelineBody" aria-label="${state.expanded?'Thu gọn':'Mở'} timeline chiến dịch tháng" title="${state.expanded?'Thu gọn':'Mở'} timeline"><span>${state.expanded?'Thu gọn':'Mở timeline'}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+      <div id="homeCampaignTimelineBody" class="hct-content" ${state.expanded?'':'hidden'}>
       <div class="hct-summary" aria-label="Tổng quan lịch chiến dịch"><div><strong>${all.length}</strong><span>Chiến dịch</span></div><div><strong>${ongoing}</strong><span>Đang diễn ra</span></div><div class="${near?'hct-summary-warn':''}"><strong>${near}</strong><span>Đến hạn ≤ 3 ngày</span></div><div><strong>${unknown}</strong><span>Chưa rõ lịch</span></div></div>
       <div class="hct-toolbar"><div class="hct-filters" role="group" aria-label="Lọc nhóm chiến dịch">${chips}</div><span class="hct-today-key"><i></i> Hôm nay ${format(now,true)}</span></div>
       <div class="hct-scroll table-scroll" tabindex="0" role="region" aria-label="Bảng timeline chiến dịch; cuộn ngang để xem toàn tháng"><table class="hct-table" style="--hct-days:${bounds.days}"><colgroup><col class="hct-name-col"><col class="hct-date-col"><col class="hct-state-col"><col class="hct-calendar-col"></colgroup><thead><tr><th scope="col">Chiến dịch / Hạng mục</th><th scope="col">Bắt đầu → Deadline</th><th scope="col">Theo lịch</th><th scope="col"><div class="hct-day-grid">${days}</div></th></tr></thead><tbody>${visible.length?visible.map(r=>{
         const group=Object.hasOwn(GROUPS,r.campaign.group)?r.campaign.group:'other';
-        return `<tr data-hct-id="${esc(r.campaign.id)}"><th scope="row" class="hct-campaign-cell"><strong>${esc(r.campaign.name)}</strong><div class="hct-campaign-meta"><span class="hct-group hct-group-${group}">${esc(groupName(r.campaign))}</span><span>${esc(subtypeName(r.campaign))}</span></div><div class="hct-mobile-dates">${dateText(r)}</div><div class="hct-mobile-state">${pill(r)}</div></th><td class="hct-date-cell"><div>${dateText(r)}</div></td><td class="hct-state-cell">${pill(r)}</td><td class="hct-calendar-cell"><div class="hct-track">${todayCol===null?'':`<i class="hct-now-line" style="left:${todayCol}%" aria-hidden="true"></i>`}${bar(r,bounds,now)}</div></td></tr>`;
+        return `<tr data-hct-id="${esc(r.campaign.id)}"><th scope="row" class="hct-campaign-cell"><strong><button type="button" class="hct-campaign-link" data-hct-campaign="${esc(r.campaign.id)}" aria-label="Xem thông tin và tiến độ ${esc(r.campaign.name)}">${esc(r.campaign.name)}</button></strong><div class="hct-campaign-meta"><span class="hct-group hct-group-${group}">${esc(groupName(r.campaign))}</span><span>${esc(subtypeName(r.campaign))}</span></div><div class="hct-mobile-dates">${dateText(r)}</div><div class="hct-mobile-state">${pill(r)}</div></th><td class="hct-date-cell"><div>${dateText(r)}</div></td><td class="hct-state-cell">${pill(r)}</td><td class="hct-calendar-cell"><div class="hct-track">${todayCol===null?'':`<i class="hct-now-line" style="left:${todayCol}%" aria-hidden="true"></i>`}${bar(r,bounds,now)}</div></td></tr>`;
       }).join(''):`<tr><td colspan="4" class="hct-empty">${all.length?'Không có chiến dịch trong nhóm đang chọn.':'Chưa có chiến dịch trong tháng này.'}</td></tr>`}</tbody></table></div>
-      <div class="hct-footer"><span><i class="hct-legend-start"></i> Bắt đầu <i class="hct-legend-end"></i> Deadline</span><span>Trạng thái theo lịch; xem tiến độ thực hiện tại mục KPI.${unknown?' Mục chưa rõ lịch cần bổ sung hoặc sửa ngày trong tên chiến dịch.':''}</span></div>`;
+      <div class="hct-footer"><span><i class="hct-legend-start"></i> Bắt đầu <i class="hct-legend-end"></i> Deadline</span><span>Trạng thái theo lịch; xem tiến độ thực hiện tại mục KPI.${unknown?' Mục chưa rõ lịch cần bổ sung hoặc sửa ngày trong tên chiến dịch.':''}</span></div></div>`;
   }
   function storageKey() {return 'home_campaign_deadline_notice_v1:'+String(session?.userId||'');}
   function signature(items,now) {return JSON.stringify([now,owner(),items.map(r=>[String(r.campaign.id||''),String(r.campaign.name||''),r.start,r.end])]);}
@@ -19772,7 +19941,8 @@ const HomeCampaignTimeline = (() => {
     state.timer=setTimeout(()=>{state.timer=null;if(captured&&captured===owner())showNotice(false);},delay);
   }
   function reset(newLogin=false) {
-    clearTimeout(state.timer);clearInterval(state.tick);state.timer=null;state.tick=null;state.seen='';state.group='';state.owner='';
+    HomeCampaignDetail.close();
+    clearTimeout(state.timer);clearInterval(state.tick);state.timer=null;state.tick=null;state.seen='';state.group='';state.expanded=false;state.owner='';
     if(newLogin){try{sessionStorage.removeItem(storageKey());}catch{}}
     closeNotice();state.returnFocus=null;
     document.getElementById('homeCampaignDeadlineBody')?.replaceChildren();
@@ -19788,6 +19958,8 @@ const HomeCampaignTimeline = (() => {
     if(state.bound)return;state.bound=true;
     const host=document.getElementById('homeCampaignTimeline');
     host?.addEventListener('click',event=>{
+      const campaign=event.target.closest('[data-hct-campaign]');if(campaign){HomeCampaignDetail.open(campaign.dataset.hctCampaign);return;}
+      if(event.target.closest('[data-hct-toggle]')){state.expanded=!state.expanded;render();host.querySelector('[data-hct-toggle]')?.focus({preventScroll:true});return;}
       const chip=event.target.closest('[data-hct-group]');
       if(chip){state.group=chip.dataset.hctGroup;render();host.querySelector(`[data-hct-group="${state.group}"]`)?.focus();}
       if(event.target.closest('[data-hct-reminders]'))showNotice(true);
@@ -19796,7 +19968,7 @@ const HomeCampaignTimeline = (() => {
     dialog?.addEventListener('click',event=>{
       if(event.target.closest('[data-hct-close]'))closeNotice();
       if(event.target.closest('[data-hct-view]')){
-        closeNotice();state.group='';document.querySelector('nav.tabs [data-tab="home"]')?.click();render();
+        closeNotice();state.group='';state.expanded=true;document.querySelector('nav.tabs [data-tab="home"]')?.click();render();
         const host=document.getElementById('homeCampaignTimeline');host?.scrollIntoView({behavior:'smooth',block:'start'});host?.focus({preventScroll:true});
       }
       if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeNotice();}
@@ -24948,6 +25120,12 @@ $('exportBtn').onclick=()=>{const events=selectedEvents();if(state.payload.histo
  pgBuildButtons_();
 })();
 </script>
+<dialog id="homeCampaignDetailDialog" class="hcd-dialog" aria-labelledby="homeCampaignDetailTitle">
+ <header><div><p id="homeCampaignDetailMeta"></p><h3 id="homeCampaignDetailTitle"></h3><span id="homeCampaignDetailDates"></span></div><button type="button" data-hcd-close aria-label="Đóng chi tiết chiến dịch" autofocus>×</button></header>
+ <div class="hcd-body"><select id="homeCampaignDetailTrainer" aria-label="Chọn Trainer xem tiến độ" hidden></select><div id="homeCampaignDetailProgress" aria-live="polite"></div></div>
+ <footer><button type="button" data-hcd-refresh class="secondary">↻ Làm mới tiến độ</button><button type="button" data-hcd-close class="primary">Đóng</button></footer>
+</dialog>
+
 <dialog id="homeCampaignDeadlineDialog" class="hct-dialog" aria-labelledby="homeCampaignDeadlineTitle" aria-describedby="homeCampaignDeadlineCount">
   <div class="hct-dialog-header"><div><span class="hct-dialog-kicker">LỊCH CHIẾN DỊCH · MIỀN TRUNG</span><h3 id="homeCampaignDeadlineTitle">Nhắc deadline chiến dịch</h3><p id="homeCampaignDeadlineCount"></p></div><button type="button" data-hct-close aria-label="Đóng nhắc deadline" autofocus>×</button></div>
   <div id="homeCampaignDeadlineBody" class="hct-dialog-body"></div>
