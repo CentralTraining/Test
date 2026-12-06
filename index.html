@@ -2856,7 +2856,38 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
 .hct-toggle svg{display:block;flex-shrink:0}.hct-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 #homeCampaignTimeline .hct-campaign-link{display:block;max-width:100%;min-width:0;min-height:0!important;border:0;background:none;color:inherit;padding:0!important;font:inherit;font-weight:inherit;line-height:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;border-radius:3px;cursor:pointer}
 #homeCampaignTimeline .hct-campaign-link:hover{color:#168a53;text-decoration:underline}
-.hct-track .hct-bar{min-height:0!important;padding:0!important;cursor:pointer}
+.hct-track .hct-bar{
+  min-height:0!important;
+  padding:0!important;
+  justify-content:flex-start;
+  overflow:visible;
+  cursor:pointer;
+}
+.hct-bar > .hct-bar-dates{
+  margin-inline:10px;
+  padding:0;
+  color:#254838;
+  font-size:10px;
+  line-height:1.35;
+  font-weight:700;
+}
+.hct-bar-short > .hct-bar-dates{
+  position:absolute;
+  inset-block-end:calc(100% + 2px);
+  inset-inline-start:0;
+  margin:0;
+  padding:1px 4px;
+  width:max-content;
+  border:1px solid #e3ebe5;
+  border-radius:4px;
+  background:#f9fcfa;
+}
+.hct-bar-label-align-end > .hct-bar-dates{
+  inset-inline-start:auto;
+  inset-inline-end:0;
+}
+.hct-continues-left .hct-start-dot,
+.hct-continues-right .hct-end-dot{display:none}
 .hct-row-progress{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 5px;font-size:9px;color:#93a496}.hct-row-progress>strong{font-size:16px;line-height:1.2;color:#2e6444}.hct-row-progress>small{display:block;flex-basis:100%;font-size:8px;color:#9aac9e}.hct-pace{font-size:8px;font-weight:700;line-height:1.4;padding:2px 4px;border-radius:4px;background:#eef2ee;color:#8c9a8e}.hct-pace-late{background:#fff0eb;color:#ba7055}.hct-pace-ahead{background:#e9f7f0;color:#2e9461}.hct-pace-ontime{background:#edf5fb;color:#5f8daa}
 @media(max-width:700px){.hct-mobile-state{flex-wrap:wrap}.hct-mobile-state .hct-row-progress{flex-basis:100%;margin:4px 0 0;gap:4px}.hct-mobile-state .hct-row-progress strong{font-size:14px}.hct-mobile-state .hct-row-progress>small{flex-basis:auto}.hct-campaign-cell{min-height:115px}.hct-track{min-height:115px}}
 .hcd-dialog{box-sizing:border-box;width:min(680px,calc(100vw - 24px));max-width:680px;max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid #dce9e1;border-radius:17px;background:white;color:#294534;overflow:auto;font:inherit;box-shadow:0 20px 90px #12392630}.hcd-dialog::backdrop{background:#14372b75;backdrop-filter:blur(3px)}
@@ -19923,11 +19954,10 @@ const HomeCampaignTimeline = (() => {
       for(const row of all){const data=results[row.campaign.id],pct=data?.pct??null,rating=pace(row,pct),expected=rating.expected===null?'':`Mốc kỳ vọng ${rating.expected.toLocaleString('vi-VN',{maximumFractionDigits:1})}%`;
         const content=`<strong>${pct===null?'—':pct+'%'}</strong><span class="hct-pace hct-pace-${rating.key}">${esc(rating.label)}</span>${expected?`<small>${esc(expected)}</small>`:''}`;
         for(const node of host.querySelectorAll('[data-hct-progress]'))if(node.dataset.hctProgress===String(row.campaign.id)){node.innerHTML=content;node.title=(data?.notes||[]).join(' ');}
-        for(const node of host.querySelectorAll('[data-hct-campaign].hct-bar'))if(node.dataset.hctCampaign===String(row.campaign.id)){node.querySelector('b').textContent=pct===null?'—':pct+'%';node.title=`${row.campaign.name}: ${pct===null?'Chưa đủ dữ liệu':pct+'%'} · ${rating.label}. ${expected}`;}
       }
     }).catch(()=>{if(captured!==owner()||revision!==state.progressRequest)return;document.querySelectorAll('#homeCampaignTimeline [data-hct-progress]').forEach(node=>{node.innerHTML='<span>Chưa đọc được tiến độ</span>';});});
   }
-  function bar(row,bounds,now) {
+  function bar(row,bounds) {
     if(row.kind!=='dated')return `<div class="hct-no-date">${esc(row.reason)}</div>`;
     if(row.end<bounds.start||row.start>bounds.end)return '<div class="hct-no-date">Lịch nằm ngoài tháng đang xem</div>';
     const first=Math.max(row.start,bounds.start),last=Math.min(row.end,bounds.end);
@@ -19935,8 +19965,20 @@ const HomeCampaignTimeline = (() => {
     const group=Object.hasOwn(GROUPS,row.campaign.group)?row.campaign.group:'other';
     const title=`${row.campaign.name}: ${format(row.start,true)} → ${format(row.end,true)}. ${row.status.label}.`;
     const clippedStart=row.start<bounds.start,clippedEnd=row.end>bounds.end;
-    const label=last-first>=5?`${clippedStart?'← ':''}${format(first)} – ${format(last)}${clippedEnd?' →':''}`:'';
-    return `<button type="button" data-hct-campaign="${esc(row.campaign.id)}" class="hct-bar hct-bar-${group} ${['soon','due'].includes(row.status.key)?'hct-bar-urgent':''} ${row.status.key==='past'?'hct-bar-past':''} ${clippedStart?'hct-continues-left':''} ${clippedEnd?'hct-continues-right':''}" style="left:${left}%;width:${width}%" title="${esc(title)}" aria-label="Xem thông tin và tiến độ: ${esc(title)}"><i class="hct-start-dot" aria-hidden="true"></i><b>${esc(label)}</b><i class="hct-end-dot" aria-hidden="true"></i></button>`;
+    const label = row.start === row.end ? format(row.start) : `${format(row.start)} – ${format(row.end)}`;
+    // Narrow bars keep their true span. Put the date above the bar, toward the center of the chart.
+    const short = last - first + 1 < 6;
+    const alignLabelEnd = short && first - bounds.start > bounds.end - last;
+    const classes = [
+      'hct-bar', `hct-bar-${group}`,
+      ['soon', 'due'].includes(row.status.key) && 'hct-bar-urgent',
+      row.status.key === 'past' && 'hct-bar-past',
+      clippedStart && 'hct-continues-left',
+      clippedEnd && 'hct-continues-right',
+      short && 'hct-bar-short',
+      alignLabelEnd && 'hct-bar-label-align-end',
+    ].filter(Boolean).join(' ');
+    return `<button type="button" data-hct-campaign="${esc(row.campaign.id)}" class="${classes}" style="left:${left}%;width:${width}%" title="${esc(title)}" aria-label="Xem thông tin và tiến độ: ${esc(title)}"><i class="hct-start-dot" aria-hidden="true"></i><b class="hct-bar-dates">${esc(label)}</b><i class="hct-end-dot" aria-hidden="true"></i></button>`;
   }
   function render() {
     const revision=++state.progressRequest;
@@ -19963,7 +20005,7 @@ const HomeCampaignTimeline = (() => {
       <div class="hct-toolbar"><div class="hct-filters" role="group" aria-label="Lọc nhóm chiến dịch">${chips}</div><span class="hct-today-key"><i></i> Hôm nay ${format(now,true)}</span></div>
       <div class="hct-scroll table-scroll" tabindex="0" role="region" aria-label="Bảng timeline chiến dịch; cuộn ngang để xem toàn tháng"><table class="hct-table" style="--hct-days:${bounds.days}"><colgroup><col class="hct-name-col"><col class="hct-date-col"><col class="hct-state-col"><col class="hct-calendar-col"></colgroup><thead><tr><th scope="col">Chiến dịch / Hạng mục</th><th scope="col">Bắt đầu → Deadline</th><th scope="col">Theo lịch</th><th scope="col"><div class="hct-day-grid">${days}</div></th></tr></thead><tbody>${visible.length?visible.map(r=>{
         const group=Object.hasOwn(GROUPS,r.campaign.group)?r.campaign.group:'other';
-        return `<tr data-hct-id="${esc(r.campaign.id)}"><th scope="row" class="hct-campaign-cell"><strong><button type="button" class="hct-campaign-link" data-hct-campaign="${esc(r.campaign.id)}" aria-label="Xem thông tin và tiến độ ${esc(r.campaign.name)}">${esc(r.campaign.name)}</button></strong><div class="hct-campaign-meta"><span class="hct-group hct-group-${group}">${esc(groupName(r.campaign))}</span><span>${esc(subtypeName(r.campaign))}</span></div><div class="hct-mobile-dates">${dateText(r)}</div><div class="hct-mobile-state">${pill(r)}${progressPlaceholder(r)}</div></th><td class="hct-date-cell"><div>${dateText(r)}</div></td><td class="hct-state-cell">${progressPlaceholder(r)}${pill(r)}</td><td class="hct-calendar-cell"><div class="hct-track">${todayCol===null?'':`<i class="hct-now-line" style="left:${todayCol}%" aria-hidden="true"></i>`}${bar(r,bounds,now)}</div></td></tr>`;
+        return `<tr data-hct-id="${esc(r.campaign.id)}"><th scope="row" class="hct-campaign-cell"><strong><button type="button" class="hct-campaign-link" data-hct-campaign="${esc(r.campaign.id)}" aria-label="Xem thông tin và tiến độ ${esc(r.campaign.name)}">${esc(r.campaign.name)}</button></strong><div class="hct-campaign-meta"><span class="hct-group hct-group-${group}">${esc(groupName(r.campaign))}</span><span>${esc(subtypeName(r.campaign))}</span></div><div class="hct-mobile-dates">${dateText(r)}</div><div class="hct-mobile-state">${pill(r)}${progressPlaceholder(r)}</div></th><td class="hct-date-cell"><div>${dateText(r)}</div></td><td class="hct-state-cell">${progressPlaceholder(r)}${pill(r)}</td><td class="hct-calendar-cell"><div class="hct-track">${todayCol===null?'':`<i class="hct-now-line" style="left:${todayCol}%" aria-hidden="true"></i>`}${bar(r,bounds)}</div></td></tr>`;
       }).join(''):`<tr><td colspan="4" class="hct-empty">${all.length?'Không có chiến dịch trong nhóm đang chọn.':'Chưa có chiến dịch trong tháng này.'}</td></tr>`}</tbody></table></div>
       <div class="hct-footer"><span><i class="hct-legend-start"></i> Bắt đầu <i class="hct-legend-end"></i> Deadline</span><span>${isTrainer()?'Tiến độ của bạn':isAdmin()?'Tiến độ tổng '+esc(typeof homeRegionFilter_==='string'&&homeRegionFilter_?homeRegionFilter_:'Miền Trung'):'Lịch chiến dịch'}. Nhịp tiến độ so với thời gian đã qua; ±5 điểm % là đúng tiến độ.${unknown?' Mục chưa rõ lịch cần bổ sung hoặc sửa ngày trong tên chiến dịch.':''}</span></div></div>`;
     if(state.expanded)paintProgress(all,revision);
