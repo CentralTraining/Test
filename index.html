@@ -2787,6 +2787,21 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
 .mobile-layout #channelTool .channel-hashtag-pagination{font-size:8px;gap:6px;}
 
 </style>
+<style id="trainer-target-settings">
+#pgBuildTrainers .trainer-target-actions{display:flex;gap:7px 10px;flex-wrap:wrap;align-items:center;}
+#pgBuildTrainers .trainer-target-actions>.secondary{font-size:11px;min-height:30px;padding:4px 10px;border-color:#9bcfd0;color:#17696f;}
+#pgBuildTrainers .trainer-target-actions>.secondary:not(:disabled):hover{background:#e9f7f7;}
+#pgBuildTrainers .trainer-target-actions>.secondary:disabled{opacity:.65;cursor:default;}
+.channel-trainer-light .trainer-target-form{max-width:520px;}
+.channel-trainer-light .trainer-target-period{font-weight:750;color:#17696f;margin:8px 0 10px;}
+.channel-trainer-light .trainer-target-error{color:#a12243;font-size:12px;line-height:1.45;}
+.channel-trainer-light .trainer-target-error:empty{display:none;}
+.channel-trainer-light .trainer-target-form .channel-note{font-size:11px;}
+@media(max-width:650px){
+ #pgBuildTrainers .trainer-target-actions{gap:5px;}
+ #pgBuildTrainers .trainer-target-actions>.secondary{padding:3px 7px;min-height:28px;}
+}
+</style>
 <style id="trainer-performance-light">
 
 #channelTool.channel-trainer-light .channel-hashtag-panel{margin:12px 0;scroll-margin-top:20px;}
@@ -24141,7 +24156,7 @@ const ChannelModel=(()=>{
   if(!valid(from)||!valid(to)||from>to||(+date(to)-+date(from))/DAY>365)throw Error('Khoảng ngày hợp lệ tối đa 366 ngày.');
   return {from,to,days:Math.round((+date(to)-+date(from))/DAY)+1};
  }
- const goal=(t,p)=>{const from=t.trackingFrom&&t.trackingFrom>p.from?t.trackingFrom:p.from;return from>p.to?0:Math.ceil((Math.round((+date(p.to)-+date(from))/DAY)+1)*3/7);};
+ const goal=(t,p)=>{if(Object.hasOwn(t,'manualVideoTarget'))return t.manualVideoTarget;const from=t.trackingFrom&&t.trackingFrom>p.from?t.trackingFrom:p.from;return from>p.to?0:Math.ceil((Math.round((+date(p.to)-+date(from))/DAY)+1)*3/7);};
  const day=v=>iso(new Date(Date.parse(v.createdAt)+7*3600000));
  function report(trainers,p){
   const rows=trainers.map(t=>{const videos=(t.videos||[]).filter(v=>day(v)>=p.from&&day(v)<=p.to);const target=goal(t,p),known=!!t.known;return {...t,videos,target,actual:known?videos.length:null,views:known&&videos.every(v=>Number.isSafeInteger(v.views)&&v.views>=0)?videos.reduce((n,v)=>n+v.views,0):null,likes:known&&(!t.status||videos.every(v=>Number.isSafeInteger(v.likes)))?videos.reduce((n,v)=>n+v.likes,0):null,shares:known&&(!t.status||videos.every(v=>Number.isSafeInteger(v.shares)))?videos.reduce((n,v)=>n+v.shares,0):null,pct:known&&target?Math.round(videos.length/target*1000)/10:null};});
@@ -24211,7 +24226,7 @@ const FollowerModel=(()=>{
 function channelState_(mode){
  const today=ChannelModel.today();
  return {mode,filters:{mode:'week',anchor:today,month:today.slice(0,7),from:today,to:today,region:'',trainer:''},
-  data:null,owner:'',configured:false,sandboxes:[],managementOpen:false,busy:false,load:0,request:0,timer:null,pendingAt:0};
+  data:null,owner:'',configured:false,sandboxes:[],managementOpen:false,busy:false,load:0,request:0,timer:null,pendingAt:0,targets:null,targetError:''};
 }
 const officialTrainerView_=channelState_('official'),publicTrainerView_=channelState_('public');
 let channelView_=officialTrainerView_,pgBuildArea_='pgs';
@@ -24362,6 +24377,120 @@ function channelPublicAssign_(selected=''){
 const channelEscape_=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const channelNumber_=n=>n===null||n===undefined?'—':Number(n).toLocaleString('vi-VN');
 const channelShort_=s=>String(s||'').trim().split(/\s+/).slice(-2).join(' ');
+const TrainerTargetModel=(()=>{
+ const valid=count=>Number.isSafeInteger(count)&&count>=0;
+ const matches=(saved,period)=>saved?.from===period.from&&saved?.to===period.to;
+ function read(data,period){
+  const rows=data?.byTrainer;
+  if(!matches(data,period)||data.team!==null&&!valid(data.team)||
+   data.revision!==null&&(!valid(data.revision)||data.revision===0)||
+   !rows||typeof rows!=='object'||Array.isArray(rows)||Object.values(rows).some(value=>!valid(value))){
+   throw Error('Chưa nhận được mục tiêu hợp lệ cho kỳ đang xem.');
+  }
+  return {from:data.from,to:data.to,team:data.team,byTrainer:rows,revision:data.revision};
+ }
+ function apply(trainers,period,saved){
+  if(!matches(saved,period))return trainers.map(trainer=>({...trainer,manualVideoTarget:null}));
+  return trainers.map(trainer=>{
+   const id=String(trainer.id);
+   const target=Object.hasOwn(saved.byTrainer,id)?saved.byTrainer[id]:saved.team;
+   return target===null?trainer:{...trainer,manualVideoTarget:target};
+  });
+ }
+ return {read,matches,apply};
+})();
+
+function channelTrainerTargetCaption_(period){
+ const saved=channelView_.targets;
+ if(!TrainerTargetModel.matches(saved,period))return channelView_.targetError?'Chưa tải được mục tiêu kỳ này':'Đang tải mục tiêu kỳ này';
+ const own=Object.keys(saved.byTrainer).length;
+ const common=saved.team===null?'Mặc định 3 video/tuần':channelNumber_(saved.team)+' video/Trainer trong kỳ';
+ return common+(own?' · '+own+' mục tiêu riêng':'');
+}
+
+function channelTrainerTargetAction_(period){
+ if(!isAdmin())return '';
+ if(!TrainerTargetModel.matches(channelView_.targets,period)){
+  return channelView_.targetError
+   ?'<button type="button" class="secondary" data-trainer-target-retry>Tải lại mục tiêu</button>'
+   :'<button type="button" class="secondary" data-trainer-target disabled>Đặt target</button>';
+ }
+ return '<button type="button" class="secondary" data-trainer-target>Đặt target</button>';
+}
+
+async function channelReadTrainerTargets_(period){
+ const {from,to}=period;
+ return TrainerTargetModel.read(await channelApi_('read_targets',{from,to}),period);
+}
+
+function channelTrainerTargetDialog_(){
+ const state=channelView_,owner=channelOwner_();
+ if(!channelPublic_()||!isAdmin()||!owner)return;
+ const period=ChannelModel.period(state.filters),e=channelEscape_;
+ let saved=state.targets;
+ if(!TrainerTargetModel.matches(saved,period))return;
+ const list=state.data?.trainers??[];
+ const label=date=>date.split('-').reverse().join('/');
+ const dialog=channelDialog_('Đặt target video cho Trainer',
+  `<form class="trainer-target-form" id="trainerTargetForm">
+    <p class="trainer-target-period">Kỳ ${e(label(period.from))} – ${e(label(period.to))}</p>
+    <label>Áp dụng cho<select id="trainerTargetScope"><option value="">Mặc định toàn đội</option>${list.map(trainer=>`<option value="${e(trainer.id)}">${e(trainer.name)} · ${e(trainer.region)}</option>`).join('')}</select></label>
+    <label>Số video trong kỳ<input id="trainerTargetCount" type="text" inputmode="numeric" autocomplete="off" aria-describedby="trainerTargetHelp" placeholder="Dùng mức mặc định"></label>
+    <p class="channel-note" id="trainerTargetHelp"></p>
+    <p class="trainer-target-error" role="alert" id="trainerTargetError"></p>
+    <button type="submit" class="primary">Lưu target</button>
+  </form>`);
+ const form=dialog.querySelector('form'),select=form.querySelector('select'),input=form.querySelector('input');
+ const status=form.querySelector('#trainerTargetError'),help=form.querySelector('#trainerTargetHelp'),submit=form.querySelector('button');
+ if(list.some(trainer=>String(trainer.id)===state.filters.trainer))select.value=state.filters.trainer;
+ const value=()=>select.value?(Object.hasOwn(saved.byTrainer,select.value)?saved.byTrainer[select.value]:null):saved.team;
+ const hint=()=>{
+  const current=value(),label=current===null?'Đang dùng mức mặc định.':'Đã lưu '+channelNumber_(current)+' video.';
+  help.textContent=label+(select.value
+   ?' Để trống để dùng mục tiêu chung của kỳ hoặc mức 3 video/tuần.'
+   :' Để trống để dùng 3 video/tuần. Các mục tiêu riêng được ưu tiên.');
+ };
+ const fill=()=>{input.value=value()??'';status.textContent='';hint();};
+ select.onchange=fill;
+ fill();
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(submit.disabled||owner!==channelOwner_())return;
+  const raw=input.value.trim(),target=raw===''?null:Number(raw);
+  if(raw&&!/^\d+$/.test(raw)||target!==null&&!Number.isSafeInteger(target)){
+   status.textContent='Nhập số video nguyên không âm hoặc để trống.';
+   return;
+  }
+  const id=select.value;
+  const {from,to}=period;
+  submit.disabled=select.disabled=input.disabled=true;
+  status.textContent='';
+  try{
+   const result=await channelApi_('save_target',{from,to,scope:id?'trainer':'team',trainerId:id||undefined,target,expectedRevision:saved.revision});
+   if(owner!==channelOwner_())return;
+   state.request++;
+   state.targets=TrainerTargetModel.read(result,period);
+   state.targetError='';
+   dialog.remove();
+   channelDraw_();
+   channelMessage_('Đã lưu target cho kỳ đang xem.');
+  }catch(error){
+   if(!dialog.isConnected||owner!==channelOwner_())return;
+   status.textContent=error.message;
+   if(error.status===409){
+    try{
+     saved=await channelReadTrainerTargets_(period);
+     if(!dialog.isConnected||owner!==channelOwner_())return;
+     state.targets=saved;
+     state.targetError='';
+     hint();
+     status.textContent='Mục tiêu vừa thay đổi. Kiểm tra số đã lưu bên trên trước khi bấm Lưu target.';
+    }catch{status.textContent='Chưa tải được mục tiêu mới. Hãy mở lại mục đặt target.';}
+   }
+  }finally{submit.disabled=select.disabled=input.disabled=false;}
+ };
+}
+
 const TrainerPerformanceModel=(()=>{
  const known=value=>Number.isSafeInteger(value)&&value>=0;
  const sum=values=>{
@@ -24459,7 +24588,7 @@ function trainerPerformanceTable_(report,period){
   </tr>`;
  }).join('');
  return `<section class="channel-card trainer-performance" aria-labelledby="trainerPerformanceTitle">
-  <div class="trainer-performance-heading"><h3 id="trainerPerformanceTitle">Tiến độ và hiệu quả Trainer</h3><span class="trainer-medal-note">🥇 Vàng · 🥈 Bạc theo tổng tương tác toàn đội</span></div>
+  <div class="trainer-performance-heading"><h3 id="trainerPerformanceTitle">Tiến độ và hiệu quả Trainer</h3><div class="trainer-target-actions"><span class="trainer-medal-note">🥇 Vàng · 🥈 Bạc theo tổng tương tác toàn đội</span>${channelTrainerTargetAction_(period)}</div></div>
   <div class="table-scroll trainer-performance-scroll" data-mobile-scroll tabindex="0" role="region" aria-label="Bảng tiến độ và tương tác của Trainer">
    <table class="trainer-performance-table"><thead><tr><th scope="col">Trainer</th><th scope="col">Video / Target</th><th scope="col">Follower<small>Hiện tại / Tăng ${e(range.growthPeriod)}</small></th><th scope="col">View</th><th scope="col">Like</th><th scope="col">Share</th><th scope="col">Comment</th><th scope="col">TB view/video</th><th scope="col">Tương tác</th><th scope="col">Tỷ lệ tương tác</th></tr></thead><tbody>${tableRows||'<tr><td colspan="10">Chưa có Trainer trong bộ lọc.</td></tr>'}</tbody></table>
   </div>
@@ -24496,16 +24625,16 @@ function channelRankLegend_(){
 }
 
 function channelOwner_(){return session&&channelVisible_()?JSON.stringify([channelView_.mode,session.userId,session.role,session.region,session.trainerId]):'';}
-function channelUrl_(){return SUPABASE_URL+'/functions/v1/'+(channelPublic_()?'trainer-public-tracking-test':location.pathname.startsWith('/Test/')?'trainer-channel-test':'trainer-channel');}
+function channelUrl_(action){const targetAction=channelPublic_()&&['read_targets','save_target'].includes(action);return SUPABASE_URL+'/functions/v1/'+(targetAction?'trainer-video-targets-test':channelPublic_()?'trainer-public-tracking-test':location.pathname.startsWith('/Test/')?'trainer-channel-test':'trainer-channel');}
 function channelMessage_(text,error=false){const box=document.getElementById('channelStatus');if(box){box.textContent=text;box.dataset.error=String(error);}}
 async function channelApi_(action,extra={}){
- const owner=channelOwner_(),url=channelUrl_();const token=action==='status'?null:await workshopNoiboToken_();
+ const owner=channelOwner_(),url=channelUrl_(action);const token=action==='status'?null:await workshopNoiboToken_();
  if(!owner||owner!==channelOwner_())throw Error('Đã đổi trang hoặc tài khoản.');
  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({action,...extra,...(token?{dashboardToken:token}:{})}),signal:AbortSignal.timeout(115000)});
  let out;try{out=await res.json();}catch{throw Error('Chưa nhận được phản hồi Xây kênh. Hãy thử lại.');}
  if(owner!==channelOwner_())throw Error('Tài khoản đã thay đổi. Hãy mở lại Xây kênh.');
  if(res.status===401)sessionStorage.removeItem('workshop_private_session');
- if(!res.ok||!out.ok)throw Error(out.error||'Không đọc được dữ liệu Xây kênh.');return out;
+ if(!res.ok||!out.ok)throw Object.assign(Error(out.error||'Không đọc được dữ liệu Xây kênh.'),{status:res.status});return out;
 }
 function channelInitial_(){
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[Đđ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -24514,7 +24643,7 @@ function channelInitial_(){
 async function renderChannelTool_(usePublic=false){
  channelMountView_(usePublic);
  const root=document.getElementById('channelTool');if(!root)return;
- const owner=channelOwner_();if(owner!==channelView_.owner){clearTimeout(channelView_.timer);channelView_.data=null;channelView_.owner=owner;channelView_.filters.region='';channelView_.filters.trainer='';channelView_.managementOpen=false;channelView_.busy=false;channelView_.pendingAt=0;}
+ const owner=channelOwner_();if(owner!==channelView_.owner){clearTimeout(channelView_.timer);channelView_.data=null;channelView_.owner=owner;channelView_.filters.region='';channelView_.filters.trainer='';channelView_.managementOpen=false;channelView_.busy=false;channelView_.pendingAt=0;channelView_.targets=null;channelView_.targetError='';}
  if(usePublic&&!channelView_.data)channelView_.managementOpen=true;
  channelDraw_();if(!isAdmin()&&!isTrainer())return;
  const load=++channelView_.load;
@@ -24529,19 +24658,34 @@ async function renderChannelTool_(usePublic=false){
  }
 }
 async function channelLoad_(draw=true){
- const owner=channelOwner_(),period=ChannelModel.period(channelView_.filters),version=++channelView_.request;
+ const state=channelView_,owner=channelOwner_(),period=ChannelModel.period(state.filters),version=++state.request;
+ const current=()=>owner===channelOwner_()&&state===channelView_&&version===state.request;
  const data=await channelApi_('overview',{from:period.from,to:period.to});
- if(owner!==channelOwner_()||version!==channelView_.request)return;
- channelView_.data=data;if(data.sandboxes)channelView_.sandboxes=data.sandboxes;if(draw)channelDraw_();
+ if(!current())return;
+ if(state.mode==='public'){
+  try{
+   const saved=await channelReadTrainerTargets_(period);
+   if(!current())return;
+   state.targets=saved;
+   state.targetError='';
+  }catch(error){
+   if(!current())return;
+   state.targetError=error.message;
+  }
+ }
+ state.data=data;
+ if(data.sandboxes)state.sandboxes=data.sandboxes;
+ if(draw)channelDraw_();
 }
 // Date filters are independent from monthly KPI data and never write to KPI records.
 function channelDraw_(){
  const root=document.getElementById('channelTool');if(!root)return;
  if(!isAdmin()&&!isTrainer()){root.innerHTML='<div class="channel-empty">Mục Xây kênh dành cho Admin và Trainer.</div>';return;}
- const f=channelView_.filters,list=channelView_.data?.trainers||channelInitial_();let period;
+ const f=channelView_.filters,available=channelView_.data?.trainers||channelInitial_(),publicScan=channelPublic_();let period;
  try{period=ChannelModel.period(f);}catch(e){channelMessage_(e.message,true);return;}
+ const list=publicScan?TrainerTargetModel.apply(available,period,channelView_.targets):available;
  const regions=[...new Set(list.map(t=>t.region).filter(Boolean))],trainers=list.filter(t=>!f.region||t.region===f.region);
- const selected=trainers.filter(t=>!f.trainer||String(t.id)===f.trainer),publicScan=channelPublic_();
+ const selected=trainers.filter(t=>!f.trainer||String(t.id)===f.trainer);
  const visibleReport=ChannelModel.report(selected,period),e=channelEscape_,num=channelNumber_;
  const report=publicScan
   ?TrainerPerformanceModel.report(visibleReport,ChannelModel.report(list,period).rows)
@@ -24549,7 +24693,7 @@ function channelDraw_(){
  const followerRange=FollowerModel.window(period);
  const choices=(rows,value)=>rows.map(([v,label])=>`<option value="${e(v)}" ${v===value?'selected':''}>${e(label)}</option>`).join('');
  const videoText=report.totals.known?num(report.totals.actual):'—',pct=report.complete&&report.totals.target?Math.round(report.totals.actual/report.totals.target*1000)/10:null;
- root.innerHTML=`<div class="channel-heading channel-compact-heading"><div><h2>${publicScan?'Xây kênh Trainer':'Xây kênh TikTok'}</h2><p>3 bài/tuần · Theo dõi tiến độ và tương tác</p></div><div class="channel-heading-actions"><button type="button" class="secondary" data-channel-manage>Quản lý kênh</button><button type="button" class="secondary" id="channelSync" ${channelView_.busy||!channelView_.configured||publicScan&&!channelView_.data?.archivedAt?'disabled':''}>↻ ${publicScan?'Quét TikTok':'Đồng bộ TikTok'}</button></div></div>
+ root.innerHTML=`<div class="channel-heading channel-compact-heading"><div><h2>${publicScan?'Xây kênh Trainer':'Xây kênh TikTok'}</h2><p>${publicScan?e(channelTrainerTargetCaption_(period)):'3 bài/tuần · Theo dõi tiến độ và tương tác'}</p></div><div class="channel-heading-actions"><button type="button" class="secondary" data-channel-manage>Quản lý kênh</button><button type="button" class="secondary" id="channelSync" ${channelView_.busy||!channelView_.configured||publicScan&&!channelView_.data?.archivedAt?'disabled':''}>↻ ${publicScan?'Quét TikTok':'Đồng bộ TikTok'}</button></div></div>
  ${!publicScan&&!channelView_.configured?`<div class="channel-banner"><strong>Chưa cấu hình ứng dụng TikTok.</strong> Admin gán trang cho Trainer, sau đó hoàn tất Login Kit và quyền đọc video để lấy số liệu TikTok API. <button type="button" class="secondary" id="channelSetup">Hướng dẫn kết nối</button></div>`:''}
  <div class="scope-filters so-filter-bar channel-toolbar" aria-label="Bộ lọc tiến độ xây kênh">
   <div class="channel-filter-field channel-filter-period"><span class="scope-label">Xem theo</span><div class="channel-modes" role="group" aria-label="Kỳ báo cáo">${[['week','Tuần'],['month','Tháng'],['range','Khoảng ngày']].map(([v,label])=>`<button type="button" data-channel-mode="${v}" aria-pressed="${f.mode===v}">${label}</button>`).join('')}</div></div>
@@ -24571,13 +24715,15 @@ function channelDraw_(){
  <section class="channel-card channel-hashtag-panel" id="channelHashtagPanel" aria-label="Tracking hashtag TikTok"></section>
  <details class="channel-management" id="channelManagement" ${channelView_.managementOpen?'open':''}><summary><span>Quản lý kênh · ${selected.length} Trainer</span></summary><div class="channel-management-body"><div class="channel-management-tools">${!publicScan&&isAdmin()?(followerRange.baselineDate==='2026-10-01'?'<button type="button" class="secondary" data-channel-follow-baseline>Mốc follower 01/10</button>':followerRange.baselineDate==='2026-11-01'?'<button type="button" class="secondary" data-channel-november-baseline>Mốc follower 01/11</button>':'')+'<button type="button" class="secondary" data-channel-sandbox-setup>Thiết lập Sandbox</button>':''}<button type="button" class="secondary" data-channel-follow-help>Hướng dẫn follower</button></div> <section class="channel-card"><div class="channel-heading"><div><h3>Kênh của từng Trainer</h3><p>Số liệu chỉ tính video công khai; bấm Trainer để xem video</p></div>${isAdmin()?'<button type="button" class="secondary" id="channelAssign">＋ Gán trang TikTok</button>':''}</div>
  <table class="channel-detail-table" aria-label="Tiến độ xây kênh TikTok"><thead><tr><th>Trainer</th><th>Trang TikTok</th><th>Video / Target</th><th>♥ Like</th><th>↗ Share</th><th>Follower gần nhất</th><th>Tăng ${e(followerRange.growthPeriod)}</th><th>${publicScan?'Máy quét':'Kết nối'}</th></tr></thead><tbody>${report.rows.map(t=>`<tr><td><button type="button" class="secondary" data-channel-videos="${e(t.id)}" title="${e(t.name)}">${channelTrainerLabel_(t)}</button><small>${e(t.region)}</small>${publicScan&&t.handle?`<a class="trainer-mobile-handle" href="https://www.tiktok.com/@${e(t.handle)}" target="_blank" rel="noopener noreferrer">@${e(t.handle)}</a>`:''}</td><td>${t.handle?`<a href="https://www.tiktok.com/@${e(t.handle)}" target="_blank" rel="noopener noreferrer">@${e(t.handle)}</a>`:'Chưa gán'}${publicScan?'':`<small class="channel-sandbox-label">${e(channelSandboxLabel_(t.sandboxId))}</small>`}</td><td>${t.known?num(t.actual):'—'} / ${num(t.target)}<small>${t.pct===null?'Chưa đồng bộ':num(t.pct)+'%'}</small></td><td>${num(t.likes)}</td><td>${num(t.shares)}</td>${channelFollowerCells_(t,period)}<td>${publicScan?channelPublicRowState_(t):`<span class="channel-tag ${t.known?'good':'wait'}">${t.needsSandboxReconnect?'Cần kết nối '+e(channelSandboxLabel_(t.sandboxId)):t.known?'Đã đồng bộ':t.connected?'Đã kết nối':t.handle?'Chờ kết nối':'Chưa gán'}</span>${isAdmin()||String(t.id)===String(session.trainerId)?`<button type="button" class="secondary" data-channel-connect="${e(t.id)}" ${!t.handle||t.sandboxReady===false||!channelView_.configured?'disabled':''} title="Đăng nhập đúng tài khoản TikTok đã gán">${t.connected?'Kết nối lại':'Kết nối'}</button>`:''}${t.connected&&!t.followers?.authorized&&(isAdmin()||String(t.id)===String(session.trainerId))?`<button type="button" class="secondary" data-channel-follow-connect="${e(t.id)}" ${t.sandboxReady===false?'disabled':''}>Cấp quyền follow</button>`:''}`}<small>${t.syncedAt?e(new Date(t.syncedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):''}</small></td></tr>`).join('')||'<tr><td colspan="8">Chưa có Trainer trong phạm vi.</td></tr>'}</tbody></table></section>
- <p class="channel-note">Tuần: thứ Hai – Chủ nhật. Target tháng/khoảng ngày = 3 × số ngày theo dõi / 7, làm tròn lên. Like/share là tổng hiện tại của các video đăng trong kỳ, không phải lượt tương tác tăng riêng trong kỳ. ${publicScan?'Máy quét lấy dữ liệu lúc 06:00 và 13:00 theo giờ Việt Nam. Bảng hiển thị mốc ghi nhận thực tế.':'Tự đồng bộ khi mở trang và mỗi 15 phút khi đang xem; TikTok có thể cập nhật số liệu chậm.'}</p>
+ <p class="channel-note">${publicScan?'Mục tiêu thủ công áp dụng cho kỳ đã chọn. Mục tiêu riêng được ưu tiên hơn mức chung.':'Tuần: thứ Hai – Chủ nhật. Target tháng/khoảng ngày = 3 × số ngày theo dõi / 7, làm tròn lên.'} Like/share là tổng hiện tại của các video đăng trong kỳ, không phải lượt tương tác tăng riêng trong kỳ. ${publicScan?'Máy quét lấy dữ liệu lúc 06:00 và 13:00 theo giờ Việt Nam. Bảng hiển thị mốc ghi nhận thực tế.':'Tự đồng bộ khi mở trang và mỗi 15 phút khi đang xem; TikTok có thể cập nhật số liệu chậm.'}</p>
  </div></details>`;
  root.querySelectorAll('[data-channel-mode]').forEach(b=>b.onclick=()=>{f.mode=b.dataset.channelMode;channelDraw_();channelChangePeriod_();});
  const bind=(id,field,reset=false)=>{const el=root.querySelector('#'+id);if(el)el.onchange=()=>{const prev=f[field];f[field]=el.value;if(reset)f.trainer='';try{ChannelModel.period(f);if(['region','trainer'].includes(field))channelDraw_();else channelChangePeriod_();}catch(error){f[field]=prev;el.value=prev;channelMessage_(error.message,true);}};};
  [['channelAnchor','anchor'],['channelMonth','month'],['channelFrom','from'],['channelTo','to'],['channelRegion','region',true],['channelTrainer','trainer']].forEach(args=>bind(...args));
  root.querySelector('#channelSync').onclick=()=>channelSync_(true);root.querySelector('#channelSetup')?.addEventListener('click',channelSetup_);root.querySelector('#channelAssign')?.addEventListener('click',()=>publicScan?channelPublicAssign_():channelAssign_());
  root.querySelectorAll('[data-trainer-public-edit]').forEach(b=>b.onclick=()=>channelPublicAssign_(b.dataset.trainerPublicEdit));
+ root.querySelector('[data-trainer-target]')?.addEventListener('click',channelTrainerTargetDialog_);
+ root.querySelector('[data-trainer-target-retry]')?.addEventListener('click',()=>channelChangePeriod_());
  root.querySelectorAll('[data-channel-connect]').forEach(b=>b.onclick=()=>channelConnect_(b.dataset.channelConnect));
  root.querySelectorAll('[data-channel-videos]').forEach(b=>b.onclick=()=>channelVideos_(report.rows.find(t=>t.id===b.dataset.channelVideos)));
  channelBindFollowers_(root,report.rows,period);
@@ -24617,7 +24763,7 @@ async function channelSync_(force){
  }catch(error){if(owner===channelOwner_())channelMessage_(error.message,true);}
  finally{state.busy=false;if(owner===channelOwner_()){clearTimeout(state.timer);state.timer=setTimeout(()=>{if(channelVisible_()&&state===channelView_)channelSync_(false);},15*60000);const btn=document.getElementById('channelSync');if(btn)btn.disabled=!state.configured;}}
 }
-document.getElementById('logoutBtn').addEventListener('click',()=>{for(const state of [officialTrainerView_,publicTrainerView_]){state.data=null;state.owner='';state.load++;state.request++;state.pendingAt=0;clearTimeout(state.timer);}pgBuildArea_='pgs';document.querySelector('.channel-overlay')?.remove();const root=document.getElementById('channelTool');if(root)root.replaceChildren();});
+document.getElementById('logoutBtn').addEventListener('click',()=>{for(const state of [officialTrainerView_,publicTrainerView_]){state.data=null;state.owner='';state.load++;state.request++;state.pendingAt=0;state.targets=null;state.targetError='';clearTimeout(state.timer);}pgBuildArea_='pgs';document.querySelector('.channel-overlay')?.remove();const root=document.getElementById('channelTool');if(root)root.replaceChildren();});
 // OAuth return links reopen this extension after the existing dashboard boot completes.
 if(location.hash.startsWith('#channel-connect=')){
  const watcher=setInterval(()=>{if(session&&config.trainers?.length&&document.querySelector('#mainApp:not(.hidden)')){clearInterval(watcher);document.querySelector('nav.tabs [data-tab="extensions"]')?.click();}},250);setTimeout(()=>clearInterval(watcher),30000);
@@ -24712,10 +24858,11 @@ function channelBindFollowers_(root,trainers,period){
 
 function channelCompactSummary_(report,trainers,period){
  const follower=FollowerModel.report(trainers,period),team=FollowerModel.report(channelView_.data?.trainers||trainers,period),e=channelEscape_,known=report.totals.known;
- const progress=report.complete&&report.totals.target?channelNumber_(Math.round(report.totals.actual/report.totals.target*1000)/10)+'%':known+'/'+trainers.length+' kênh có dữ liệu';
+ const target=channelPublic_()&&!TrainerTargetModel.matches(channelView_.targets,period)?null:report.totals.target;
+ const progress=report.complete&&target?channelNumber_(Math.round(report.totals.actual/target*1000)/10)+'%':known+'/'+trainers.length+' kênh có dữ liệu';
  const average=team.average===null?'—':(team.average>0?'+':'')+new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(team.average),teamLabel=isAdmin()||channelView_.data?.overviewScope==='team'?'TB toàn team':'TB khu vực';
  const coverage=follower.comparable+'/'+trainers.length+' kênh · '+follower.growthPeriod,averageTip='Trung bình = tổng tăng / số kênh đủ dữ liệu trong phạm vi tài khoản: '+team.comparable+'/'+team.total+' kênh. '+(team.complete?'Đã đủ dữ liệu.':'Chưa đủ dữ liệu toàn bộ; không tính kênh thiếu mốc là 0.');
- return `<div class="channel-summary channel-summary-compact"><div class="channel-stat"><span>Bài đăng</span><strong>${channelFollowerCount_(known?report.totals.actual:null)}<em> / ${channelNumber_(report.totals.target)}</em></strong><small>${e(progress)}</small></div><div class="channel-stat channel-follow-stat"><span>↑ Tăng follow</span><strong title="${e((follower.complete?'Tổng tăng':'Tổng tăng đã ghi nhận')+' '+follower.growthPeriod+' · '+channelFollowerSigned_(follower.delta))}">${channelFollowerCount_(follower.delta,true)}</strong><small class="channel-team-average" title="${e(averageTip)}">${teamLabel}: <b>${e(average)}</b><span class="channel-average-unit"> FL/Trainer</span>${team.complete?'':` <span class="channel-average-coverage">(${team.comparable}/${team.total})</span>`}</small><small class="channel-follow-coverage">${e(coverage)} <button type="button" class="channel-stat-info" data-channel-follow-help title="Cách tính follower">ⓘ</button></small></div><div class="channel-stat channel-view-stat" title="Tổng lượt xem hiện tại của video đăng trong kỳ, theo bộ lọc đang chọn; không phải lượt xem tăng riêng trong kỳ."><span>◉ View</span><strong>${channelFollowerCount_(report.totals.viewKnown?report.totals.views:null)}</strong><small>Video trong kỳ${report.totals.viewKnown<trainers.length?` · ${report.totals.viewKnown}/${trainers.length} kênh có số View`:""}</small></div><div class="channel-stat channel-like-stat"><span>♥ Like</span><strong>${channelFollowerCount_(known&&(!channelPublic_()||report.rows.some(t=>t.likes!==null))?report.totals.likes:null)}</strong><small>Video trong kỳ</small></div><div class="channel-stat channel-share-stat"><span>↗ Share</span><strong>${channelFollowerCount_(known&&(!channelPublic_()||report.rows.some(t=>t.shares!==null))?report.totals.shares:null)}</strong><small>Video trong kỳ</small></div>${channelPublic_()?trainerPerformanceCards_(report):''}</div>`;
+ return `<div class="channel-summary channel-summary-compact"><div class="channel-stat"><span>Bài đăng</span><strong>${channelFollowerCount_(known?report.totals.actual:null)}<em> / ${channelNumber_(target)}</em></strong><small>${e(progress)}</small></div><div class="channel-stat channel-follow-stat"><span>↑ Tăng follow</span><strong title="${e((follower.complete?'Tổng tăng':'Tổng tăng đã ghi nhận')+' '+follower.growthPeriod+' · '+channelFollowerSigned_(follower.delta))}">${channelFollowerCount_(follower.delta,true)}</strong><small class="channel-team-average" title="${e(averageTip)}">${teamLabel}: <b>${e(average)}</b><span class="channel-average-unit"> FL/Trainer</span>${team.complete?'':` <span class="channel-average-coverage">(${team.comparable}/${team.total})</span>`}</small><small class="channel-follow-coverage">${e(coverage)} <button type="button" class="channel-stat-info" data-channel-follow-help title="Cách tính follower">ⓘ</button></small></div><div class="channel-stat channel-view-stat" title="Tổng lượt xem hiện tại của video đăng trong kỳ, theo bộ lọc đang chọn; không phải lượt xem tăng riêng trong kỳ."><span>◉ View</span><strong>${channelFollowerCount_(report.totals.viewKnown?report.totals.views:null)}</strong><small>Video trong kỳ${report.totals.viewKnown<trainers.length?` · ${report.totals.viewKnown}/${trainers.length} kênh có số View`:""}</small></div><div class="channel-stat channel-like-stat"><span>♥ Like</span><strong>${channelFollowerCount_(known&&(!channelPublic_()||report.rows.some(t=>t.likes!==null))?report.totals.likes:null)}</strong><small>Video trong kỳ</small></div><div class="channel-stat channel-share-stat"><span>↗ Share</span><strong>${channelFollowerCount_(known&&(!channelPublic_()||report.rows.some(t=>t.shares!==null))?report.totals.shares:null)}</strong><small>Video trong kỳ</small></div>${channelPublic_()?trainerPerformanceCards_(report):''}</div>`;
 }
 function channelMetricCompact_(value,signed=false){return value===null||value===undefined?'—':(signed&&value>0?'+':'')+new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:1}).format(value);}
 function channelMetricsCard_(report,period){
