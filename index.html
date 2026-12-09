@@ -3461,6 +3461,7 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
   #tab-pgbuild input:focus,#tab-pgbuild select:focus{outline:2px solid #98e2e5;outline-offset:1px;}
   #tab-pgbuild .pgb-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0;}
   #tab-pgbuild .pgb-metrics{grid-template-columns:repeat(6,minmax(0,1fr));}
+  #tab-pgbuild #pgBuildAllocationMetrics{grid-template-columns:repeat(3,minmax(0,1fr));}
   #tab-pgbuild .pgb-card{min-width:0;background:#fff;border:1px solid var(--pgb-line);border-radius:15px;padding:19px 18px;}
   #tab-pgbuild .pgb-cards>.pgb-empty{grid-column:1/-1;}
   #tab-pgbuild .pgb-card-head{display:flex;align-items:center;gap:9px;min-width:0;margin-bottom:13px;}
@@ -16384,13 +16385,14 @@ document.getElementById('tab-pgbuild').addEventListener('click',e=>{
   if(e.target.closest('[data-pgb-video-refresh]')){pgBuildState_.videoRetryContext='';pgBuildState_.videoDataKey='';pgBuildLoad_(true);}
 });
 
-function pgBuildMetricCards_(t){
+function pgBuildMetricCards_(t,showBreakdown=true){
   const rateNote=t.engagementRate!==null?'<span class="pgb-rate">'+pgBuildPercent_(t.engagementRate)+' tương tác / view</span>':t.engagement===null?'Chưa đủ Like, Share, Comment':t.views===0?'Chưa có view để tính tỷ lệ':'Chưa đủ view để tính tỷ lệ';
-  return pgBuildCard_('Video',pgBuildNumber_(t.video),t.completed===null?'Video trong khoảng đang xem':t.completed+'/'+t.total+' PG đạt mục tiêu','video')+
-    pgBuildCard_('View',pgBuildNumber_(t.views),'Tại lần cập nhật gần nhất','view','cyan')+
+  const breakdown=showBreakdown?
     pgBuildCard_('Like',pgBuildNumber_(t.likes),'Lượt thích đã ghi nhận','like','pink')+
     pgBuildCard_('Share',pgBuildNumber_(t.shares),'Lượt chia sẻ đã ghi nhận','share','cyan')+
-    pgBuildCard_('Comment',pgBuildNumber_(t.comments),'Bình luận đã ghi nhận','comment','purple')+
+    pgBuildCard_('Comment',pgBuildNumber_(t.comments),'Bình luận đã ghi nhận','comment','purple'):'';
+  return pgBuildCard_('Video',pgBuildNumber_(t.video),t.completed===null?'Video trong khoảng đang xem':t.completed+'/'+t.total+' PG đạt mục tiêu','video')+
+    pgBuildCard_('View',pgBuildNumber_(t.views),'Tại lần cập nhật gần nhất','view','cyan')+breakdown+
     pgBuildCard_('Tương Tác',pgBuildNumber_(t.engagement),rateNote,'engagement','pink engagement');
 }
 
@@ -16408,9 +16410,8 @@ function pgBuildRender_(){
   pgb_('pgBuildPeriod').textContent=rangeLabel+(data.stage?' · '+data.stage.targetPerPg+' video/PG':'');
   pgb_('pgBuildProgressRange').textContent=rangeLabel+(data.stage?' · '+data.stage.name:'');pgb_('pgBuildObservedNote').textContent=t.observed+'/'+t.total+' PGs có số ghi nhận · HR '+data.month.split('-').reverse().join('/');
   pgb_('pgBuildAllocationCards').innerHTML=pgBuildCard_('Total HR',pgBuildNumber_(t.total),'PGs OPPO Đang làm','people')+pgBuildCard_('Độ phủ kênh/HR',data.source.ready?pgBuildPercent_(t.coverage):'—',t.has+' / '+t.total+' HR có kênh<br>Tổng '+t.channels+' kênh','coverage','cyan')+pgBuildCard_('Còn thiếu',data.source.ready?pgBuildNumber_(t.missing):'—','HR chưa có kênh khớp Code','missing','pink')+pgBuildCard_('Tăng / Giảm',change.available?'+'+change.added+' / −'+change.off:'—',change.available?'Kênh mới / giảm do PGs OFF<br>'+change.other+' thay đổi kênh hoặc phạm vi':'Chờ mốc phân bổ để so sánh','change','purple');
-  const metrics=pgBuildMetricCards_(t);
-  pgb_('pgBuildProgressCards').innerHTML=metrics;
-  if(st.tab==='allocation')pgb_('pgBuildAllocationMetrics').innerHTML=metrics;
+  pgb_('pgBuildProgressCards').innerHTML=pgBuildMetricCards_(t);
+  if(st.tab==='allocation')pgb_('pgBuildAllocationMetrics').innerHTML=pgBuildMetricCards_(t,false);
   if(st.tab==='ranking')pgBuildRenderRanking_(rows);else{pgBuildRenderGroups_(rows);pgBuildRenderTimeline_(rows);pgBuildRenderPeople_(rows);}
   if(st.tab==='allocation')pgBuildRenderEnhanced_();
   if(st.tab==='progress'){pgBuildRenderGrowth_(rows);pgBuildRenderInsights_();}
