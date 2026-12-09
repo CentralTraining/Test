@@ -2467,238 +2467,238 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
 </style>
 <style id="tiktok-visual-theme-20261027">
 /* TikTok visual theme: scoped to the Extensions workspace and its dialogs. */
-#channelTool,.channel-overlay{
+#channelTool:where(:not(.channel-trainer-light)),.channel-overlay:where(:not(.channel-trainer-light)){
   --text:#f3f5fb;--muted:#a3a9b8;--line:#2a2e3a;--bg:#12141c;
   --green:#25f4ee;--green-dark:#f3f5fb;--green-ok:#69dfb6;--green-ok-bg:#14352e;
   --amber:#ffd18a;--amber-bg:#3c2d1b;--red:#ff8298;--red-bg:#3b1e2b;
   --channel-cyan:#25f4ee;--channel-pink:#fe2c55;--channel-teal:#25f4ee;--channel-blue:#829bff;
   color:var(--text);color-scheme:dark;
 }
-:is(#tab-extensions,#pgBuildTrainers) #channelTool{
+:is(#tab-extensions,#pgBuildTrainers) #channelTool:where(:not(.channel-trainer-light)){
   position:relative;isolation:isolate;padding:18px;border-radius:18px;border:1px solid #272c38;
   background:radial-gradient(ellipse at 2% 0%,#25f4ee0c,transparent 36%),radial-gradient(ellipse at 98% 0%,#fe2c550c,transparent 32%),#0d0f15;
   box-shadow:0 12px 34px #0a0e1812;--channel-row:31px;
 }
-#channelTool .channel-heading.channel-compact-heading{margin-bottom:13px;gap:12px;}
-#channelTool .channel-compact-heading h2{
+#channelTool:where(:not(.channel-trainer-light)) .channel-heading.channel-compact-heading{margin-bottom:13px;gap:12px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-compact-heading h2{
   display:flex;align-items:center;gap:10px;color:#fff;font-size:23px;line-height:1.25;letter-spacing:-.65px;
 }
-#channelTool .channel-compact-heading h2:before{
+#channelTool:where(:not(.channel-trainer-light)) .channel-compact-heading h2:before{
   content:'';display:block;flex:0 0 35px;width:35px;height:35px;border-radius:10px;
   border:1px solid #363b48;background-color:#11131b;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3Cpath id='n' d='M20 6h4c.3 2.5 1.7 4.3 4.2 4.9v4.3a10.5 10.5 0 0 1-4.2-1.5v9.5a7.1 7.1 0 1 1-7.4-7.1v4.2a3 3 0 1 0 3.4 3V6Z'/%3E%3C/defs%3E%3Cuse href='%23n' fill='%2325f4ee' transform='translate(-1.2 1.2)'/%3E%3Cuse href='%23n' fill='%23fe2c55' transform='translate(1.2 -1.2)'/%3E%3Cuse href='%23n' fill='white'/%3E%3C/svg%3E");
   background-size:30px;background-repeat:no-repeat;background-position:center;
 }
-#channelTool .channel-compact-heading p{margin-left:45px;color:#9fa8b9;font-size:10px;}
-#channelTool .channel-heading-actions{gap:7px;}
-#channelTool button.secondary,.channel-dialog button.secondary{
+#channelTool:where(:not(.channel-trainer-light)) .channel-compact-heading p{margin-left:45px;color:#9fa8b9;font-size:10px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-heading-actions{gap:7px;}
+#channelTool:where(:not(.channel-trainer-light)) button.secondary,.channel-dialog button.secondary{
   border:1px solid #3a404e;background:#1a1e28;color:#e9edf6;border-radius:8px;
   box-shadow:none;transition:background .15s,border-color .15s;
 }
-#channelTool button.secondary:hover,.channel-dialog button.secondary:hover{background:#252a37;border-color:#6a758b;}
-#channelTool #channelSync{
+#channelTool:where(:not(.channel-trainer-light)) button.secondary:hover,.channel-dialog button.secondary:hover{background:#252a37;border-color:#6a758b;}
+#channelTool:where(:not(.channel-trainer-light)) #channelSync{
   background:#fe2c55;border-color:#fe2c55;color:#fff;font-weight:700;
   box-shadow:0 3px 12px #fe2c551c;
 }
-#channelTool #channelSync:hover:not(:disabled){background:#e9234a;border-color:#e9234a;}
-#channelTool button:disabled,.channel-dialog button:disabled{opacity:.45;cursor:not-allowed;}
-#channelTool :is(button,input,select,summary):focus-visible,.channel-dialog :is(button,input,select,summary,a):focus-visible{
+#channelTool:where(:not(.channel-trainer-light)) #channelSync:hover:not(:disabled){background:#e9234a;border-color:#e9234a;}
+#channelTool:where(:not(.channel-trainer-light)) button:disabled,.channel-dialog button:disabled{opacity:.45;cursor:not-allowed;}
+#channelTool:where(:not(.channel-trainer-light)) :is(button,input,select,summary):focus-visible,.channel-dialog :is(button,input,select,summary,a):focus-visible{
   outline:2px solid #25f4ee;outline-offset:3px;
 }
-#channelTool .channel-toolbar.scope-filters{
+#channelTool:where(:not(.channel-trainer-light)) .channel-toolbar.scope-filters{
   background:#171a23;border:1px solid #2a2f3c;border-radius:12px;padding:12px 13px;
   box-shadow:none;margin:12px 0 8px;
 }
-#channelTool .channel-filter-field>.scope-label{color:#a6afc1;font-size:10px;letter-spacing:.15px;}
-#channelTool .channel-toolbar .channel-filter-fields :is(input,select){
+#channelTool:where(:not(.channel-trainer-light)) .channel-filter-field>.scope-label{color:#a6afc1;font-size:10px;letter-spacing:.15px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-toolbar .channel-filter-fields :is(input,select){
   color:#f2f5fc;background:#10131c;border:1px solid #343b4b;border-radius:8px;
   font-size:11px;color-scheme:dark;
 }
-#channelTool .channel-toolbar .channel-filter-fields :is(input,select):hover{border-color:#566477;}
-#channelTool .channel-toolbar .channel-filter-fields :is(input,select):focus-visible{border-color:#25f4ee;box-shadow:0 0 0 2px #25f4ee14;}
-#channelTool .channel-modes{background:#0e1119;border:1px solid #343b4b;border-radius:8px;}
-#channelTool .channel-modes button{background:transparent;color:#9ea8bd;border-radius:5px;}
-#channelTool .channel-modes button:hover{color:#f4f7fc;background:#202633;}
-#channelTool .channel-modes button[aria-pressed=true]{color:#051718;background:#25f4ee;box-shadow:none;font-weight:800;}
-#channelTool .channel-status{color:#9fa9bd;font-size:10px;margin:9px 1px;}
-#channelTool .channel-status:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#25f4ee;margin-right:7px;vertical-align:1px;}
-#channelTool .channel-status[data-error=true]{color:#ff8298;}
-#channelTool .channel-status[data-error=true]:before{background:#fe2c55;}
-#channelTool .channel-summary-compact{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0 13px;}
-#channelTool .channel-stat{
+#channelTool:where(:not(.channel-trainer-light)) .channel-toolbar .channel-filter-fields :is(input,select):hover{border-color:#566477;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-toolbar .channel-filter-fields :is(input,select):focus-visible{border-color:#25f4ee;box-shadow:0 0 0 2px #25f4ee14;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-modes{background:#0e1119;border:1px solid #343b4b;border-radius:8px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-modes button{background:transparent;color:#9ea8bd;border-radius:5px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-modes button:hover{color:#f4f7fc;background:#202633;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-modes button[aria-pressed=true]{color:#051718;background:#25f4ee;box-shadow:none;font-weight:800;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-status{color:#9fa9bd;font-size:10px;margin:9px 1px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-status:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#25f4ee;margin-right:7px;vertical-align:1px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-status[data-error=true]{color:#ff8298;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-status[data-error=true]:before{background:#fe2c55;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-summary-compact{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0 13px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat{
   position:relative;overflow:hidden;padding:13px 14px;background:#181b25;border:1px solid #2c3140;
   border-radius:12px;box-shadow:none;
 }
-#channelTool .channel-stat:after{
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat:after{
   content:'';position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:7px;
   display:block;background-color:#25f4ee12;background-size:15px;background-position:center;background-repeat:no-repeat;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2325f4ee' d='M7 4v16l13-8Z'/%3E%3C/svg%3E");
 }
-#channelTool .channel-stat:nth-child(2):after{background-color:#fe2c5518;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23ff7290' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m4 17 6-6 4 3 6-8m-6 0h6v6'/%3E%3C/svg%3E");}
-#channelTool .channel-like-stat:after{background-color:#fe2c5518;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff7290' d='M12 21 3 12A6 6 0 0 1 12 4a6 6 0 0 1 9 8Z'/%3E%3C/svg%3E");}
-#channelTool .channel-share-stat:after{background-color:#af98ff17;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23c0adff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4 19c0-8 5-10 11-10V4l6 7-6 7v-5c-5 0-8 1-11 6Z'/%3E%3C/svg%3E");}
-#channelTool .channel-view-stat:after{background-color:#81aeff18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%2381aeff' stroke-width='2' d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3' fill='none' stroke='%2381aeff' stroke-width='2'/%3E%3C/svg%3E");}
-#channelTool .channel-stat>span{color:#a4aec1;font-size:9px;font-weight:650;letter-spacing:.5px;padding-right:28px;}
-#channelTool .channel-stat strong{color:#fff;font-size:29px;letter-spacing:-.9px;font-weight:800;margin:5px 0 3px;}
-#channelTool .channel-stat:first-child strong{color:#25f4ee;}
-#channelTool .channel-follow-stat>strong{color:#ff6c89;}
-#channelTool .channel-view-stat>strong{color:#81aeff;}
-#channelTool .channel-stat strong em{color:#8691a7;font-size:12px;letter-spacing:0;}
-#channelTool .channel-stat small{color:#9ba5b9;font-size:9px;}
-#channelTool .channel-team-average b{color:#f0f4fc;}
-#channelTool .channel-summary-compact .channel-follow-coverage{color:#8490a5;}
-#channelTool .channel-stat-info,#channelTool .channel-chart-help{color:#a2aec2;background:transparent;border-color:transparent;}
-#channelTool .channel-trainer-label{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;vertical-align:bottom;line-height:1.2;}
-#channelTool .channel-trainer-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#channelTool .channel-awards{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;}
-#channelTool .channel-award{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;box-sizing:border-box;padding:2px;border:1px solid;border-radius:5px;vertical-align:middle;}
-#channelTool .channel-award svg{width:100%;height:100%;display:block;}
-#channelTool .channel-award-growth{color:#f6ce76;background:#f6ce7612;border-color:#f6ce7638;}
-#channelTool .channel-award-viral{color:#ff718d;background:#fe2c5517;border-color:#fe2c5540;}
-#channelTool .channel-rank-note{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 14px;margin:8px 1px 0;color:#9eabc0;}
-#channelTool .channel-rank-keys{display:flex;gap:12px;flex-wrap:wrap;}
-#channelTool .channel-rank-keys>span{display:inline-flex;align-items:center;gap:5px;font-size:9px;line-height:1.5;}
-#channelTool .channel-rank-note>p{margin:0;color:#8996ad;font-size:9px;line-height:1.5;}
-.mobile-layout #channelTool .channel-trainer-label{gap:2px;}
-.mobile-layout #channelTool .channel-awards{gap:2px;}
-.mobile-layout #channelTool .channel-award{width:12px;height:12px;padding:1px;border-radius:4px;}
-.mobile-layout #channelTool .channel-rank-keys>span,.mobile-layout #channelTool .channel-rank-note>p{font-size:8px;}
-.mobile-layout #channelTool .channel-rank-note{margin-top:7px;gap:4px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat:nth-child(2):after{background-color:#fe2c5518;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23ff7290' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m4 17 6-6 4 3 6-8m-6 0h6v6'/%3E%3C/svg%3E");}
+#channelTool:where(:not(.channel-trainer-light)) .channel-like-stat:after{background-color:#fe2c5518;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff7290' d='M12 21 3 12A6 6 0 0 1 12 4a6 6 0 0 1 9 8Z'/%3E%3C/svg%3E");}
+#channelTool:where(:not(.channel-trainer-light)) .channel-share-stat:after{background-color:#af98ff17;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23c0adff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4 19c0-8 5-10 11-10V4l6 7-6 7v-5c-5 0-8 1-11 6Z'/%3E%3C/svg%3E");}
+#channelTool:where(:not(.channel-trainer-light)) .channel-view-stat:after{background-color:#81aeff18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%2381aeff' stroke-width='2' d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3' fill='none' stroke='%2381aeff' stroke-width='2'/%3E%3C/svg%3E");}
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat>span{color:#a4aec1;font-size:9px;font-weight:650;letter-spacing:.5px;padding-right:28px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat strong{color:#fff;font-size:29px;letter-spacing:-.9px;font-weight:800;margin:5px 0 3px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat:first-child strong{color:#25f4ee;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-follow-stat>strong{color:#ff6c89;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-view-stat>strong{color:#81aeff;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat strong em{color:#8691a7;font-size:12px;letter-spacing:0;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat small{color:#9ba5b9;font-size:9px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-team-average b{color:#f0f4fc;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-summary-compact .channel-follow-coverage{color:#8490a5;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-stat-info,#channelTool:where(:not(.channel-trainer-light)) .channel-chart-help{color:#a2aec2;background:transparent;border-color:transparent;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-trainer-label{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;vertical-align:bottom;line-height:1.2;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-trainer-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-awards{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-award{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;box-sizing:border-box;padding:2px;border:1px solid;border-radius:5px;vertical-align:middle;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-award svg{width:100%;height:100%;display:block;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-award-growth{color:#f6ce76;background:#f6ce7612;border-color:#f6ce7638;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-award-viral{color:#ff718d;background:#fe2c5517;border-color:#fe2c5540;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-rank-note{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 14px;margin:8px 1px 0;color:#9eabc0;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-rank-keys{display:flex;gap:12px;flex-wrap:wrap;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-rank-keys>span{display:inline-flex;align-items:center;gap:5px;font-size:9px;line-height:1.5;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-rank-note>p{margin:0;color:#8996ad;font-size:9px;line-height:1.5;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-trainer-label{gap:2px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-awards{gap:2px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-award{width:12px;height:12px;padding:1px;border-radius:4px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-rank-keys>span,.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-rank-note>p{font-size:8px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-rank-note{margin-top:7px;gap:4px;}
 
-#channelTool .channel-grid-compact{gap:12px;margin:12px 0;}
-#channelTool .channel-card{background:#151820;border:1px solid #2a303d;border-radius:12px;box-shadow:none;padding:14px;}
-#channelTool .channel-card h3{color:#f5f7fc;font-size:14px;font-weight:750;letter-spacing:-.25px;}
-#channelTool .channel-panel-title h3:before{content:'';display:inline-block;width:3px;height:13px;background:#25f4ee;border-radius:3px;margin-right:7px;vertical-align:-1px;}
-#channelTool .channel-interaction-panel .channel-panel-title h3:before{background:#fe2c55;}
-#channelTool .channel-card p,#channelTool .channel-panel-caption{color:#909db2;font-size:9px;}
-#channelTool .channel-posts-head,#channelTool .channel-metrics-head{
+#channelTool:where(:not(.channel-trainer-light)) .channel-grid-compact{gap:12px;margin:12px 0;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-card{background:#151820;border:1px solid #2a303d;border-radius:12px;box-shadow:none;padding:14px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-card h3{color:#f5f7fc;font-size:14px;font-weight:750;letter-spacing:-.25px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-panel-title h3:before{content:'';display:inline-block;width:3px;height:13px;background:#25f4ee;border-radius:3px;margin-right:7px;vertical-align:-1px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-interaction-panel .channel-panel-title h3:before{background:#fe2c55;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-card p,#channelTool:where(:not(.channel-trainer-light)) .channel-panel-caption{color:#909db2;font-size:9px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-posts-head,#channelTool:where(:not(.channel-trainer-light)) .channel-metrics-head{
   color:#b6c0d3;background:#202532;border-radius:6px;font-size:9px;font-weight:650;height:30px;
 }
-#channelTool .channel-chart-row,#channelTool .channel-metrics-row{border-bottom:1px solid #252b37;}
-#channelTool .channel-chart-row:hover,#channelTool .channel-metrics-row:not(.channel-metrics-head):hover{background:#ffffff04;}
-#channelTool .channel-chart-name,#channelTool .channel-metric-trainer strong{color:#eef3fc;font-size:11px;font-weight:650;}
-#channelTool .channel-chart-name small,#channelTool .channel-metric-trainer small{color:#8c98ad;font-size:8px;}
-#channelTool .channel-chart-value,#channelTool .channel-metric-number{color:#edf4ff;font-variant-numeric:tabular-nums;}
-#channelTool .channel-chart-value small{color:#919db2;}
-#channelTool .channel-track{height:7px;background:#252d3a;border:0;}
-#channelTool .channel-track>i{background:linear-gradient(90deg,#17a6b1,#25f4ee);border-radius:4px;}
-#channelTool .channel-track.unknown,#channelTool .channel-metric-track.unknown{background:repeating-linear-gradient(135deg,#242a35,#242a35 4px,#303846 4px,#303846 5px);}
-#channelTool .channel-metric-track{background:#252c39;height:3px;border-radius:3px;}
-#channelTool .channel-metric-track.follow:before{background:#626f83;}
-#channelTool .channel-metric-track.follow i{background:#25f4ee;}
-#channelTool .channel-metric-track.view i{background:#829bff;}
-#channelTool .channel-metric-track.like i{background:#ff6c89;}
-#channelTool .channel-metric-track.share i{background:#ba9cff;}
-#channelTool .channel-follow-detail{background:transparent;border:0;color:#eaf4ff;}
-#channelTool .channel-follow-now{color:#f4f8ff;}
-#channelTool .channel-follow-gain.up{color:#25f4ee;}
-#channelTool .channel-follow-gain.down{color:#ff708d;}
-#channelTool .channel-follow-gain.flat,#channelTool .channel-follow-gain.unknown{color:#8996aa;}
-#channelTool .channel-follow-gain:before{color:#68768c;}
-#channelTool .channel-metrics-head>[role=columnheader]:nth-child(3){color:#83f3ec;}
-#channelTool .channel-metrics-head>[role=columnheader]:nth-child(4){color:#a8b8ff;}
-#channelTool .channel-metrics-head>[role=columnheader]:nth-child(5){color:#ff8ca4;}
-#channelTool .channel-metrics-head>[role=columnheader]:nth-child(6){color:#c5b2ff;}
-#channelTool .channel-metric-note{color:#8e9cb3;}
-#channelTool .channel-metric-note summary{font-size:9px;color:#a4b2ca;}
-#channelTool .channel-rhythm-panel{margin-top:12px;}
-#channelTool .channel-timeline{border-bottom:1px solid #343c4d;background:repeating-linear-gradient(0deg,transparent,transparent 34px,#2a324033 34px,#2a324033 35px);}
-#channelTool .channel-day-bar{background:linear-gradient(180deg,#25f4ee,#188fa4);border-radius:4px 4px 0 0;}
-#channelTool .channel-day-bar span{color:#b4fcf9;font-size:9px;}
-#channelTool .channel-day>small{color:#8c9bb2;}
-#channelTool .channel-management{background:#141720;border-color:#2c3341;border-radius:12px;}
-#channelTool .channel-management>summary{color:#d7e1f2;font-size:10px;}
-#channelTool .channel-management>summary:after{color:#25f4ee;}
-#channelTool .channel-management-body .channel-card{background:#171c26;}
-#channelTool .channel-detail-table th{background:#222a38;color:#bdcbe0;}
-#channelTool .channel-detail-table td{color:#e7f0ff;border-color:#2d3544;}
-#channelTool .channel-detail-table a{color:#70ede6;}
-#channelTool .channel-tag{background:#2a303d;color:#b7c3d7;}
-#channelTool .channel-tag.good{background:#143b34;color:#7de5c3;}
-#channelTool .channel-tag.wait{background:#3b2e25;color:#f1c28e;}
-#channelTool .channel-banner{color:#e1eafa;background:#1d2633;border-color:#3e536d;}
-#channelTool .channel-note,#channelTool .channel-empty{color:#95a3b8;}
-.channel-overlay{background:#050712b8;backdrop-filter:blur(6px);}
-.channel-overlay .channel-dialog{color:#edf3ff;background:#171c27;border:1px solid #3b4559;border-radius:16px;box-shadow:0 24px 90px #0009;}
-.channel-overlay .channel-dialog h3{color:#f8faff;}
-.channel-overlay .channel-dialog .channel-close{color:#e5edfc;background:#242d3e;border-color:#424e63;}
-.channel-overlay .channel-dialog :is(input,select){color:#eff5ff;background:#101621;border-color:#43506a;color-scheme:dark;}
-.channel-overlay .channel-dialog :is(p,li,small){color:#b2c0d5;}
-.channel-overlay .channel-dialog a{color:#71eee6;}
-.channel-overlay .channel-dialog :is(th,td){border-color:#354158;color:#dce8fc;background:transparent;}
-.channel-overlay .channel-dialog th{background:#222d3e;color:#bccfe9;}
-.channel-overlay .channel-dialog svg{background:#111721;border-color:#334058;}
-.channel-overlay .channel-dialog svg text{fill:#adbed7;}
-.channel-overlay .channel-dialog svg polyline{stroke:#25f4ee;}
-.channel-overlay .channel-video{border-color:#354158;}
-@media(prefers-reduced-motion:reduce){#channelTool *,.channel-overlay *{transition:none!important;scroll-behavior:auto!important;}}
-.mobile-layout :is(#tab-extensions,#pgBuildTrainers) #channelTool{padding:10px 8px;border-radius:13px;--channel-row:30px;}
-.mobile-layout #channelTool .channel-heading.channel-compact-heading{align-items:flex-start;gap:7px;margin-bottom:10px;}
-.mobile-layout #channelTool .channel-compact-heading h2{font-size:17px!important;gap:7px;letter-spacing:-.5px;}
-.mobile-layout #channelTool .channel-compact-heading h2:before{width:27px;height:27px;flex-basis:27px;background-size:24px;border-radius:8px;}
-.mobile-layout #channelTool .channel-compact-heading p{margin-left:34px;font-size:8px;line-height:1.45;max-width:170px;}
-.mobile-layout #channelTool .channel-heading-actions{gap:4px;}
-.mobile-layout #channelTool .channel-heading-actions button{font-size:8px;padding:6px;border-radius:6px;white-space:nowrap;}
-.mobile-layout #channelTool .channel-toolbar.scope-filters{padding:7px!important;gap:6px!important;border-radius:10px;}
-.mobile-layout #channelTool .channel-filter-field>.scope-label{font-size:8px;}
-.mobile-layout #channelTool .channel-modes{border-radius:7px;}
-.mobile-layout #channelTool .channel-summary-compact{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:9px 0;}
-.mobile-layout #channelTool .channel-summary-compact>.channel-stat{grid-column:span 2;}
-.mobile-layout #channelTool .channel-summary-compact>:is(.channel-like-stat,.channel-share-stat){grid-column:span 3;}
-.mobile-layout #channelTool .channel-stat{padding:8px 6px;border-radius:9px;}
-.mobile-layout #channelTool .channel-stat:after{display:none;}
-.mobile-layout #channelTool .channel-stat>span{font-size:7px;padding-right:0;letter-spacing:0;}
-.mobile-layout #channelTool .channel-stat strong{font-size:19px;letter-spacing:-.6px;}
-.mobile-layout #channelTool .channel-stat strong em{font-size:8px;}
-.mobile-layout #channelTool .channel-stat small{font-size:7px;}
-.mobile-layout #channelTool .channel-summary-compact .channel-team-average{font-size:6.5px;}
-.mobile-layout #channelTool .channel-summary-compact .channel-follow-coverage{font-size:6px;}
-.mobile-layout #channelTool .channel-card{padding:10px 7px;border-radius:10px;}
-.mobile-layout #channelTool .channel-card h3{font-size:12px;}
-.mobile-layout #channelTool .channel-card p{font-size:8px;}
-.mobile-layout #channelTool .channel-posts-head,.mobile-layout #channelTool .channel-metrics-head{font-size:7px;height:28px;}
-.mobile-layout #channelTool .channel-chart-name,.mobile-layout #channelTool .channel-metric-trainer strong{font-size:9px;}
-.mobile-layout #channelTool .channel-metric-number{font-size:9px;}
-.mobile-layout #channelTool .channel-grid-compact{gap:0;margin:9px 0;}
-.mobile-layout #channelTool .channel-timeline{height:118px;}
-.mobile-layout #channelTool .channel-status{font-size:8px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-chart-row,#channelTool:where(:not(.channel-trainer-light)) .channel-metrics-row{border-bottom:1px solid #252b37;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-chart-row:hover,#channelTool:where(:not(.channel-trainer-light)) .channel-metrics-row:not(.channel-metrics-head):hover{background:#ffffff04;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-chart-name,#channelTool:where(:not(.channel-trainer-light)) .channel-metric-trainer strong{color:#eef3fc;font-size:11px;font-weight:650;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-chart-name small,#channelTool:where(:not(.channel-trainer-light)) .channel-metric-trainer small{color:#8c98ad;font-size:8px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-chart-value,#channelTool:where(:not(.channel-trainer-light)) .channel-metric-number{color:#edf4ff;font-variant-numeric:tabular-nums;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-chart-value small{color:#919db2;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-track{height:7px;background:#252d3a;border:0;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-track>i{background:linear-gradient(90deg,#17a6b1,#25f4ee);border-radius:4px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-track.unknown,#channelTool:where(:not(.channel-trainer-light)) .channel-metric-track.unknown{background:repeating-linear-gradient(135deg,#242a35,#242a35 4px,#303846 4px,#303846 5px);}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metric-track{background:#252c39;height:3px;border-radius:3px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metric-track.follow:before{background:#626f83;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metric-track.follow i{background:#25f4ee;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metric-track.view i{background:#829bff;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metric-track.like i{background:#ff6c89;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metric-track.share i{background:#ba9cff;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-follow-detail{background:transparent;border:0;color:#eaf4ff;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-follow-now{color:#f4f8ff;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-follow-gain.up{color:#25f4ee;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-follow-gain.down{color:#ff708d;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-follow-gain.flat,#channelTool:where(:not(.channel-trainer-light)) .channel-follow-gain.unknown{color:#8996aa;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-follow-gain:before{color:#68768c;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metrics-head>[role=columnheader]:nth-child(3){color:#83f3ec;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metrics-head>[role=columnheader]:nth-child(4){color:#a8b8ff;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metrics-head>[role=columnheader]:nth-child(5){color:#ff8ca4;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metrics-head>[role=columnheader]:nth-child(6){color:#c5b2ff;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metric-note{color:#8e9cb3;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-metric-note summary{font-size:9px;color:#a4b2ca;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-rhythm-panel{margin-top:12px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-timeline{border-bottom:1px solid #343c4d;background:repeating-linear-gradient(0deg,transparent,transparent 34px,#2a324033 34px,#2a324033 35px);}
+#channelTool:where(:not(.channel-trainer-light)) .channel-day-bar{background:linear-gradient(180deg,#25f4ee,#188fa4);border-radius:4px 4px 0 0;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-day-bar span{color:#b4fcf9;font-size:9px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-day>small{color:#8c9bb2;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-management{background:#141720;border-color:#2c3341;border-radius:12px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-management>summary{color:#d7e1f2;font-size:10px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-management>summary:after{color:#25f4ee;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-management-body .channel-card{background:#171c26;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table th{background:#222a38;color:#bdcbe0;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table td{color:#e7f0ff;border-color:#2d3544;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table a{color:#70ede6;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-tag{background:#2a303d;color:#b7c3d7;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-tag.good{background:#143b34;color:#7de5c3;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-tag.wait{background:#3b2e25;color:#f1c28e;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-banner{color:#e1eafa;background:#1d2633;border-color:#3e536d;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-note,#channelTool:where(:not(.channel-trainer-light)) .channel-empty{color:#95a3b8;}
+.channel-overlay:where(:not(.channel-trainer-light)){background:#050712b8;backdrop-filter:blur(6px);}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog{color:#edf3ff;background:#171c27;border:1px solid #3b4559;border-radius:16px;box-shadow:0 24px 90px #0009;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog h3{color:#f8faff;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog .channel-close{color:#e5edfc;background:#242d3e;border-color:#424e63;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog :is(input,select){color:#eff5ff;background:#101621;border-color:#43506a;color-scheme:dark;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog :is(p,li,small){color:#b2c0d5;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog a{color:#71eee6;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog :is(th,td){border-color:#354158;color:#dce8fc;background:transparent;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog th{background:#222d3e;color:#bccfe9;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog svg{background:#111721;border-color:#334058;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog svg text{fill:#adbed7;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog svg polyline{stroke:#25f4ee;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-video{border-color:#354158;}
+@media(prefers-reduced-motion:reduce){#channelTool:where(:not(.channel-trainer-light)) *,.channel-overlay:where(:not(.channel-trainer-light)) *{transition:none!important;scroll-behavior:auto!important;}}
+.mobile-layout :is(#tab-extensions,#pgBuildTrainers) #channelTool:where(:not(.channel-trainer-light)){padding:10px 8px;border-radius:13px;--channel-row:30px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-heading.channel-compact-heading{align-items:flex-start;gap:7px;margin-bottom:10px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-compact-heading h2{font-size:17px!important;gap:7px;letter-spacing:-.5px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-compact-heading h2:before{width:27px;height:27px;flex-basis:27px;background-size:24px;border-radius:8px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-compact-heading p{margin-left:34px;font-size:8px;line-height:1.45;max-width:170px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-heading-actions{gap:4px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-heading-actions button{font-size:8px;padding:6px;border-radius:6px;white-space:nowrap;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-toolbar.scope-filters{padding:7px!important;gap:6px!important;border-radius:10px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-filter-field>.scope-label{font-size:8px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-modes{border-radius:7px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-summary-compact{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:9px 0;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-summary-compact>.channel-stat{grid-column:span 2;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-summary-compact>:is(.channel-like-stat,.channel-share-stat){grid-column:span 3;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-stat{padding:8px 6px;border-radius:9px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-stat:after{display:none;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-stat>span{font-size:7px;padding-right:0;letter-spacing:0;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-stat strong{font-size:19px;letter-spacing:-.6px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-stat strong em{font-size:8px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-stat small{font-size:7px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-summary-compact .channel-team-average{font-size:6.5px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-summary-compact .channel-follow-coverage{font-size:6px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-card{padding:10px 7px;border-radius:10px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-card h3{font-size:12px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-card p{font-size:8px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-posts-head,.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-metrics-head{font-size:7px;height:28px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-chart-name,.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-metric-trainer strong{font-size:9px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-metric-number{font-size:9px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-grid-compact{gap:0;margin:9px 0;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-timeline{height:118px;}
+.mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-status{font-size:8px;}
 @media(max-width:370px){
- .mobile-layout #channelTool .channel-heading.channel-compact-heading{flex-wrap:wrap;}
- .mobile-layout #channelTool .channel-heading-actions{margin-left:34px;}
- .mobile-layout #channelTool .channel-stat strong{font-size:16px;}
- .mobile-layout #channelTool .channel-stat>span{font-size:6px;}
- .mobile-layout #channelTool .channel-metric-number{font-size:8px;}
- .mobile-layout #channelTool .channel-metric-trainer strong{font-size:8px;}
+ .mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-heading.channel-compact-heading{flex-wrap:wrap;}
+ .mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-heading-actions{margin-left:34px;}
+ .mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-stat strong{font-size:16px;}
+ .mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-stat>span{font-size:6px;}
+ .mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-metric-number{font-size:8px;}
+ .mobile-layout #channelTool:where(:not(.channel-trainer-light)) .channel-metric-trainer strong{font-size:8px;}
 }
 
 /* The dashboard tab selector stays on its original light/green theme. */
 /* Explicit row backgrounds prevent inherited global white table/zebra surfaces. */
-#channelTool .channel-detail-table{
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table{
   background:#181f2d;border:1px solid #354158;border-radius:12px;overflow:hidden;
 }
-#channelTool .table-scroll,.channel-overlay .table-scroll{
+#channelTool:where(:not(.channel-trainer-light)) .table-scroll,.channel-overlay:where(:not(.channel-trainer-light)) .table-scroll{
   background:#181f2d;border-color:#354158;color-scheme:dark;scrollbar-color:#53627a #141b27;
 }
-#channelTool .table-scroll::-webkit-scrollbar,.channel-overlay .table-scroll::-webkit-scrollbar{width:8px;height:8px;}
-#channelTool .table-scroll::-webkit-scrollbar-track,.channel-overlay .table-scroll::-webkit-scrollbar-track{background:#141b27;}
-#channelTool .table-scroll::-webkit-scrollbar-thumb,.channel-overlay .table-scroll::-webkit-scrollbar-thumb{background:#53627a;border-radius:8px;}
-#channelTool .channel-detail-table :is(thead,tbody){background:transparent;}
-#channelTool .channel-detail-table tbody tr{background:#181f2d;}
-#channelTool .channel-detail-table tbody tr:nth-child(even){background:#1d2636;}
-#channelTool .channel-detail-table tbody tr:hover{background:#26364c;}
-#channelTool .channel-detail-table td{background:transparent;color:#e7f0ff;}
-#channelTool .channel-detail-table small{color:#a7b8d0;}
-#channelTool .channel-detail-table a{color:#70ede6;}
-#channelTool .channel-detail-table .channel-follower-change.up .channel-follow-detail{color:#25f4ee;}
-#channelTool .channel-detail-table .channel-follower-change.down .channel-follow-detail{color:#ff8298;}
-#channelTool .channel-detail-table .channel-follower-change.flat .channel-follow-detail,
-#channelTool .channel-detail-table .channel-follower-change.unknown .channel-follow-detail{color:#a7b8d0;}
-.channel-overlay .channel-dialog table{background:#182131;border:1px solid #3b4961;}
-.channel-overlay .channel-dialog table :is(thead,tbody){background:transparent;}
-.channel-overlay .channel-dialog table tbody tr{background:#182131;}
-.channel-overlay .channel-dialog table tbody tr:nth-child(even){background:#202c40;}
-.channel-overlay .channel-dialog table tbody tr:hover{background:#293b54;}
-.channel-overlay .channel-dialog table td{background:transparent;}
+#channelTool:where(:not(.channel-trainer-light)) .table-scroll::-webkit-scrollbar,.channel-overlay:where(:not(.channel-trainer-light)) .table-scroll::-webkit-scrollbar{width:8px;height:8px;}
+#channelTool:where(:not(.channel-trainer-light)) .table-scroll::-webkit-scrollbar-track,.channel-overlay:where(:not(.channel-trainer-light)) .table-scroll::-webkit-scrollbar-track{background:#141b27;}
+#channelTool:where(:not(.channel-trainer-light)) .table-scroll::-webkit-scrollbar-thumb,.channel-overlay:where(:not(.channel-trainer-light)) .table-scroll::-webkit-scrollbar-thumb{background:#53627a;border-radius:8px;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table :is(thead,tbody){background:transparent;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table tbody tr{background:#181f2d;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table tbody tr:nth-child(even){background:#1d2636;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table tbody tr:hover{background:#26364c;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table td{background:transparent;color:#e7f0ff;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table small{color:#a7b8d0;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table a{color:#70ede6;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table .channel-follower-change.up .channel-follow-detail{color:#25f4ee;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table .channel-follower-change.down .channel-follow-detail{color:#ff8298;}
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table .channel-follower-change.flat .channel-follow-detail,
+#channelTool:where(:not(.channel-trainer-light)) .channel-detail-table .channel-follower-change.unknown .channel-follow-detail{color:#a7b8d0;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog table{background:#182131;border:1px solid #3b4961;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog table :is(thead,tbody){background:transparent;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog table tbody tr{background:#182131;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog table tbody tr:nth-child(even){background:#202c40;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog table tbody tr:hover{background:#293b54;}
+.channel-overlay:where(:not(.channel-trainer-light)) .channel-dialog table td{background:transparent;}
 </style>
 <style id="channel-hashtag-style-20261027">
 #channelTool .channel-hashtag-panel{margin:12px 0;scroll-margin-top:20px;}
@@ -2786,6 +2786,191 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
 .mobile-layout #channelTool .channel-hashtag-panel .channel-hashtag-note{font-size:8px;}
 .mobile-layout #channelTool .channel-hashtag-pagination{font-size:8px;gap:6px;}
 
+</style>
+<style id="trainer-performance-light">
+
+#channelTool.channel-trainer-light .channel-hashtag-panel{margin:12px 0;scroll-margin-top:20px;}
+#channelTool.channel-trainer-light .channel-hashtag-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;}
+#channelTool.channel-trainer-light .channel-hashtag-heading h3{display:flex;align-items:center;gap:8px;font-size:16px;}
+#channelTool.channel-trainer-light .channel-hashtag-heading h3>span{display:grid;place-items:center;width:26px;height:26px;background:#e1f5f3;border:1px solid #a2d5d5;color:#097b82;border-radius:8px;font-size:18px;}
+#channelTool.channel-trainer-light .channel-hashtag-heading p{margin:5px 0 0;max-width:600px;}
+#channelTool.channel-trainer-light .channel-hashtag-heading>button{white-space:nowrap;font-size:10px;}
+#channelTool.channel-trainer-light .channel-hashtag-panel .channel-hashtag-period{padding:8px 10px;background:#f0f6f6;border:1px solid #dce8ea;border-radius:8px;color:#223b46;font-size:10px;margin:0 0 12px;line-height:1.5;}
+#channelTool.channel-trainer-light .channel-hashtag-period strong{color:#223b46;}
+#channelTool.channel-trainer-light .channel-hashtag-form{padding:11px 12px;border:1px solid #dce8ea;border-radius:10px;background:#fff;margin:0 0 10px;}
+#channelTool.channel-trainer-light .channel-hashtag-form>label{display:block;font-size:10px;color:#4b6772;font-weight:700;margin-bottom:6px;}
+#channelTool.channel-trainer-light .channel-hashtag-form>div{display:flex;gap:8px;}
+#channelTool.channel-trainer-light #channelHashtagInput{flex:1;min-width:0;border:1px solid #dce8ea;border-radius:8px;background:#fff;color:#223b46;font-family:inherit;font-size:11px;padding:8px 10px;}
+#channelTool.channel-trainer-light #channelHashtagInput::placeholder{color:#4b6772;}
+#channelTool.channel-trainer-light .channel-hashtag-form button{font-size:10px;white-space:nowrap;}
+#channelTool.channel-trainer-light .channel-hashtag-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px;}
+#channelTool.channel-trainer-light .channel-hashtag-tags>span{display:inline-flex;max-width:100%;}
+#channelTool.channel-trainer-light .channel-hashtag-tags button{color:#223b46;background:#f0f6f6;border:1px solid #dce8ea;border-radius:8px;padding:6px 9px;font-family:inherit;font-weight:600;font-size:10px;line-height:1.4;cursor:pointer;overflow-wrap:anywhere;}
+#channelTool.channel-trainer-light .channel-hashtag-tags>span>button:first-child{border-radius:8px 0 0 8px;}
+#channelTool.channel-trainer-light .channel-hashtag-tags button[aria-pressed=true]{background:#e1f5f3;color:#097b82;border-color:#a2d5d5;}
+#channelTool.channel-trainer-light .channel-hashtag-tags button small{padding-left:5px;opacity:.8;}
+#channelTool.channel-trainer-light .channel-hashtag-tags button.channel-hashtag-remove{border-left:0;border-radius:0 8px 8px 0;color:#4b6772;padding:4px 7px;font-size:14px;}
+#channelTool.channel-trainer-light .channel-hashtag-tags button.channel-hashtag-remove:hover{background:#f8e7ed;color:#9d2b50;}
+#channelTool.channel-trainer-light .channel-hashtag-status{display:grid;gap:3px;color:#4b6772;font-size:10px;line-height:1.5;margin:8px 0;}
+#channelTool.channel-trainer-light .channel-hashtag-status small{color:#4b6772;font-size:9px;}
+#channelTool.channel-trainer-light .channel-hashtag-error{color:#9d2b50;background:#f8e7ed;border:1px solid #edbace;padding:9px 10px;font-size:11px;border-radius:8px;margin:8px 0;}
+#channelTool.channel-trainer-light .channel-hashtag-error button{margin-left:10px;font-size:10px;}
+#channelTool.channel-trainer-light .channel-hashtag-errors{font-size:10px;color:#865716;background:#fff6e6;border:1px solid #ebd8aa;border-radius:8px;padding:8px 10px;margin:9px 0;}
+#channelTool.channel-trainer-light .channel-hashtag-errors summary{cursor:pointer;}
+#channelTool.channel-trainer-light .channel-hashtag-errors li{margin-top:5px;line-height:1.5;}
+#channelTool.channel-trainer-light .channel-hashtag-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:13px 0 9px;}
+#channelTool.channel-trainer-light .channel-hashtag-stats>div{padding:12px 10px;background:#f0f6f6;border:1px solid #dce8ea;border-radius:9px;min-width:0;}
+#channelTool.channel-trainer-light .channel-hashtag-stats span{display:block;font-size:9px;font-weight:600;color:#4b6772;}
+#channelTool.channel-trainer-light .channel-hashtag-stats strong{display:block;color:#223b46;font-size:23px;font-weight:750;margin-top:5px;font-variant-numeric:tabular-nums;}
+#channelTool.channel-trainer-light .channel-hashtag-stats>div:first-child strong{color:#097b82;}
+#channelTool.channel-trainer-light .channel-hashtag-stats>div:nth-child(4) strong{color:#9d2b50;}
+#channelTool.channel-trainer-light .channel-hashtag-panel .channel-hashtag-note{font-size:9px;line-height:1.6;color:#4b6772;margin:9px 0 16px;}
+#channelTool.channel-trainer-light .channel-hashtag-panel h4{font-size:12px;color:#223b46;margin:15px 0 8px;}
+#channelTool.channel-trainer-light .channel-hashtag-row{display:grid;grid-template-columns:minmax(150px,1.8fr) repeat(5,minmax(45px,1fr));gap:10px;padding:9px 8px;border-bottom:1px solid #dce8ea;align-items:center;font-size:11px;}
+#channelTool.channel-trainer-light .channel-hashtag-head{font-size:9px;font-weight:650;background:#f0f6f6;border-radius:7px;color:#4b6772;padding:9px 8px;}
+#channelTool.channel-trainer-light .channel-hashtag-row>*:not(:first-child){text-align:right;}
+#channelTool.channel-trainer-light .channel-hashtag-row>div{min-width:0;}
+#channelTool.channel-trainer-light .channel-hashtag-row strong{font-size:10px;font-weight:650;color:#223b46;}
+#channelTool.channel-trainer-light .channel-hashtag-row small{display:block;font-size:8px;line-height:1.5;color:#4b6772;}
+#channelTool.channel-trainer-light .channel-hashtag-row [role=cell]>small{display:none;}
+#channelTool.channel-trainer-light .channel-hashtag-row b{font-size:11px;font-variant-numeric:tabular-nums;color:#223b46;}
+#channelTool.channel-trainer-light .channel-hashtag-video-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px;}
+#channelTool.channel-trainer-light .channel-hashtag-video-heading>span{font-size:9px;color:#4b6772;overflow-wrap:anywhere;text-align:right;}
+#channelTool.channel-trainer-light .channel-hashtag-video-heading h4 span{font-size:9px;color:#097b82;margin-left:6px;}
+#channelTool.channel-trainer-light .channel-hashtag-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+#channelTool.channel-trainer-light .channel-hashtag-videos>article{min-width:0;padding:12px;background:#fff;border:1px solid #dce8ea;border-radius:10px;}
+#channelTool.channel-trainer-light .channel-hashtag-videos>article>a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#097b82;text-decoration:none;font-size:11px;font-weight:650;line-height:1.6;overflow-wrap:anywhere;}
+#channelTool.channel-trainer-light .channel-hashtag-videos>article>a:hover{text-decoration:underline;}
+#channelTool.channel-trainer-light .channel-hashtag-videos>article>small{display:block;font-size:9px;color:#4b6772;margin:5px 0 7px;line-height:1.6;}
+#channelTool.channel-trainer-light .channel-hashtag-video-tags{display:flex;flex-wrap:wrap;gap:5px;}
+#channelTool.channel-trainer-light .channel-hashtag-video-tags span{color:#097b82;background:#e1f5f3;border-radius:5px;font-size:9px;padding:3px 5px;overflow-wrap:anywhere;}
+#channelTool.channel-trainer-light .channel-hashtag-video-metrics{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding-top:9px;margin-top:9px;border-top:1px solid #dce8ea;}
+#channelTool.channel-trainer-light .channel-hashtag-video-metrics span{font-size:9px;color:#4b6772;}
+#channelTool.channel-trainer-light .channel-hashtag-video-metrics b{font-weight:650;color:#223b46;margin-left:4px;}
+#channelTool.channel-trainer-light .channel-hashtag-pagination{display:flex;justify-content:flex-end;gap:9px;align-items:center;font-size:10px;color:#4b6772;margin:12px 0;}
+#channelTool.channel-trainer-light .channel-hashtag-pagination button{padding:4px 9px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-heading{flex-wrap:wrap;gap:8px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-panel{scroll-margin-top:110px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-heading h3{font-size:13px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-heading>button{font-size:9px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-form{padding:9px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-form>div{flex-wrap:wrap;gap:6px;}
+.mobile-layout #channelTool.channel-trainer-light #channelHashtagInput{flex-basis:100%;font-size:10px;min-height:34px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-form button{font-size:9px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-stats>div{padding:9px 7px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-stats strong{font-size:19px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-stats span{font-size:8px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-row:not(.channel-hashtag-head){grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:9px 4px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-row>div:first-child{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-head{display:none;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-row [role=cell]>small{display:block;font-size:7px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-row [role=cell]{text-align:left;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-row strong{font-size:10px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-row b{font-size:10px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-row small{font-size:7px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-videos{grid-template-columns:minmax(0,1fr);}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-video-heading{align-items:flex-start;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-panel .channel-hashtag-note{font-size:8px;}
+.mobile-layout #channelTool.channel-trainer-light .channel-hashtag-pagination{font-size:8px;gap:6px;}
+
+
+#pgBuildTrainers #channelTool{
+ --text:var(--pgb-ink);--muted:#506c76;--line:var(--pgb-line);--green-dark:var(--pgb-ink);
+ --channel-teal:#13949b;--channel-blue:#4e77b8;color:var(--pgb-ink);color-scheme:light;min-width:0;
+}
+#pgBuildTrainers .channel-compact-heading{
+ padding:14px 16px;margin:0 0 10px;border:1px solid var(--pgb-line);border-left:4px solid #29bac3;
+ border-radius:13px;background:linear-gradient(115deg,#fff 60%,#f1fbfc 87%,#fff5f9);
+}
+#pgBuildTrainers .channel-compact-heading h2{margin:0 0 4px;color:var(--pgb-ink);font-size:22px;line-height:1.15}
+#pgBuildTrainers .channel-heading-actions{flex-wrap:wrap;justify-content:flex-end}
+#pgBuildTrainers #channelSync{background:#fff3f7;border-color:#f0b5c8;color:#9d2b50}
+#pgBuildTrainers .channel-toolbar{margin:8px 0;padding:10px 12px;border-color:var(--pgb-line)}
+#pgBuildTrainers .channel-toolbar :is(input,select){min-height:34px;padding:6px 9px;font-size:12px}
+#pgBuildTrainers .channel-modes{background:#eef7f7}
+#pgBuildTrainers .channel-modes button[aria-pressed=true]{background:#087880;color:#fff}
+#pgBuildTrainers .channel-status{margin:7px 2px;min-height:0}
+#pgBuildTrainers .channel-summary-compact{
+ grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin:10px 0;
+}
+#pgBuildTrainers .channel-summary-compact>.channel-stat{
+ position:relative;min-width:0;margin:0;padding:10px 9px;border:1px solid var(--pgb-line);border-radius:11px;background:#fff;
+}
+#pgBuildTrainers .channel-summary-compact>.channel-stat::before{
+ position:absolute;left:10px;top:-1px;width:25px;height:3px;border-radius:0 0 3px 3px;background:#20b8c1;content:"";
+}
+#pgBuildTrainers .channel-summary-compact>:is(.channel-like-stat,.trainer-stat-engagement,.trainer-stat-rate)::before{background:#e9618a;}
+#pgBuildTrainers .channel-summary-compact>:is(.channel-share-stat,.trainer-stat-comment)::before{background:#9675d6;}
+#pgBuildTrainers .channel-summary-compact>.trainer-stat-engagement{background:#fff5f8;border-color:#efd4df;}
+#pgBuildTrainers .channel-summary-compact>.channel-stat>span{color:#496672;font-size:11px;letter-spacing:0;text-transform:none;overflow-wrap:anywhere;}
+#pgBuildTrainers .channel-summary-compact>.channel-stat>strong{color:#1d3441;font-size:clamp(16px,1.45vw,26px);line-height:1.25;margin:4px 0;overflow-wrap:anywhere;}
+#pgBuildTrainers .channel-summary-compact>.trainer-stat-engagement>strong{color:#a82c56;}
+#pgBuildTrainers .channel-summary-compact>.channel-stat>small{color:#526f7b;font-size:9px;line-height:1.4;}
+#pgBuildTrainers .channel-card,#pgBuildTrainers .channel-management{border-color:var(--pgb-line);background:#fff;}
+#pgBuildTrainers .channel-card h3,#pgBuildTrainers .channel-management>summary{color:var(--pgb-ink);}
+#pgBuildTrainers .channel-day-bar{background:#25aeb6;}
+#pgBuildTrainers .channel-detail-table th{background:#e7f1ee;color:#174c42;}
+#pgBuildTrainers .trainer-mobile-handle,.mobile-layout #pgBuildTrainers .trainer-mobile-handle{color:#087d86;}
+#pgBuildTrainers .trainer-performance{margin:10px 0;padding:14px;}
+#pgBuildTrainers .trainer-performance-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;}
+#pgBuildTrainers .trainer-performance-heading h3{margin:0;font-size:15px;}
+#pgBuildTrainers .trainer-medal-note{font-size:11px;color:#536e78;}
+#pgBuildTrainers .trainer-performance-scroll{max-width:100%;min-width:0;overflow-x:auto;border:1px solid var(--pgb-line);border-radius:9px;}
+#pgBuildTrainers .trainer-performance-scroll:focus-visible{outline:2px solid #20a5ad;outline-offset:1px;}
+#pgBuildTrainers .trainer-performance-table{
+ width:100%;min-width:950px;margin:0;border-collapse:separate;border-spacing:0;color:#203641;
+ font-variant-numeric:tabular-nums;font-size:12px;
+}
+#pgBuildTrainers .trainer-performance-table :is(th,td){padding:7px 9px;border-bottom:1px solid #e7edef;text-align:right;vertical-align:middle;white-space:nowrap;}
+#pgBuildTrainers .trainer-performance-table thead th{background:#e6f1ed;color:#174a42;font-size:11px;font-weight:800;line-height:1.25;}
+#pgBuildTrainers .trainer-performance-table tr>:first-child{
+ position:sticky;left:0;z-index:1;min-width:135px;max-width:240px;text-align:left;background:#fff;
+}
+#pgBuildTrainers .trainer-performance-table thead tr>:first-child{background:#e6f1ed;z-index:2;}
+#pgBuildTrainers .trainer-performance-table tbody tr:nth-child(even)>*{background:#f8fbfb;}
+#pgBuildTrainers .trainer-performance-table tbody tr:hover>*{background:#f1f8f8;}
+#pgBuildTrainers .trainer-performance-table tbody tr:last-child>*{border-bottom:0;}
+#pgBuildTrainers .trainer-performance-table small{display:block;margin-top:2px;color:#526f7b;font-size:10px;line-height:1.25;}
+#pgBuildTrainers .trainer-progress{width:min(96px,100%);height:4px;margin:3px 0 2px auto;overflow:hidden;border-radius:5px;background:#e1ecec;}
+#pgBuildTrainers .trainer-progress>i{display:block;height:100%;background:#159fa7;border-radius:5px;}
+#pgBuildTrainers .trainer-name-link,#pgBuildTrainers .trainer-follow-pair{
+ display:inline-flex;align-items:center;gap:5px;padding:1px 0;border:0;background:none;color:#145a63;font:inherit;font-weight:800;cursor:pointer;
+}
+#pgBuildTrainers .trainer-name-link{max-width:100%;}
+#pgBuildTrainers .trainer-name-link:hover,#pgBuildTrainers .trainer-follow-pair:hover{text-decoration:underline;}
+#pgBuildTrainers .trainer-follow-pair span{padding-left:5px;border-left:1px solid #bdd1d4;}
+#pgBuildTrainers .trainer-follow-pair .up{color:#08704c;}
+#pgBuildTrainers .trainer-follow-pair .down{color:#ad2e4b;}
+#pgBuildTrainers .trainer-follow-pair .unknown{color:#607880;}
+#pgBuildTrainers .trainer-medal{display:inline-block;margin-left:4px;font-size:14px;line-height:1;}
+#pgBuildTrainers .trainer-performance-review .pgb-mini{background:#f0f6f6;padding:10px 12px;border-radius:9px;}
+#pgBuildTrainers .trainer-performance-review .pgb-mini>b{color:#203641;font-size:13px;}
+#pgBuildTrainers .trainer-performance-review .pgb-group-result>b{color:#203641;}
+#pgBuildTrainers .trainer-performance-review .pgb-mini-grid.four{grid-template-columns:repeat(4,minmax(0,1fr));}
+#pgBuildTrainers .trainer-metrics-note{margin:8px 0 0;color:#526f7b;line-height:1.45;}
+.channel-overlay.channel-trainer-light{--text:#18343b;--muted:#52717b;--line:#dce7e9;--green-dark:#18343b;}
+.channel-overlay.channel-trainer-light .channel-dialog{background:#fff;border:1px solid #dce7e9;color:var(--text);}
+@media(max-width:1100px){
+ #pgBuildTrainers .channel-summary-compact{grid-template-columns:repeat(5,minmax(0,1fr));}
+}
+@media(max-width:650px){
+ #pgBuildTrainers .channel-compact-heading{padding:10px 9px;gap:6px;}
+ #pgBuildTrainers .channel-compact-heading h2{font-size:17px;}
+ #pgBuildTrainers .channel-compact-heading p{font-size:10px;}
+ #pgBuildTrainers .channel-heading-actions button{padding:5px 6px;font-size:10px;}
+ #pgBuildTrainers .channel-summary-compact{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+ #pgBuildTrainers .channel-summary-compact>.channel-stat{grid-column:auto;padding:7px 6px;}
+ #pgBuildTrainers .channel-summary-compact>.channel-stat>span{font-size:9px;}
+ #pgBuildTrainers .channel-summary-compact>.channel-stat>strong{font-size:17px;}
+ #pgBuildTrainers .channel-summary-compact>.channel-stat>small{font-size:8px;}
+ #pgBuildTrainers .trainer-performance{padding:9px;}
+ #pgBuildTrainers .trainer-performance-table{min-width:890px;}
+ #pgBuildTrainers .trainer-performance-table tr>:first-child{min-width:116px;max-width:125px;}
+ #pgBuildTrainers .trainer-performance-table :is(th,td){padding:6px;}
+ #pgBuildTrainers .trainer-performance-review .pgb-mini-grid.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+ #pgBuildTrainers .trainer-medal-note{font-size:10px;}
+}
 </style>
 <style id="so-multi-milestone-20261102">
 #sotab-list .so-filter-fields{grid-template-columns:1.3fr 1fr 1.1fr .65fr;}
@@ -16010,9 +16195,7 @@ function pgBuildGroupMetricHtml_(group,metric){
   if(!kind)return text;
   return '<span class="pgb-group-extreme '+kind+'" title="'+(kind==='high'?'Cao nhất':'Thấp nhất')+' trong phạm vi đang xem">'+text+'</span>';
 }
-function pgBuildRenderGroupInsights_(comparisons,kind,hasGroups){
-  const root=pgb_('pgBuildGroupInsights');root.hidden=!hasGroups;
-  if(!hasGroups){root.replaceChildren();return;}
+function pgBuildGroupInsightsHtml_(comparisons,kind){
   const label={region:'Khu vực',trainer:'Trainer',sale:'Sale'}[kind];
   const row=(metric,level,caption,value)=>{
     const names=metric[level].map(g=>kind==='region'?g.label:g.label+' · '+g.region);
@@ -16027,7 +16210,12 @@ function pgBuildRenderGroupInsights_(comparisons,kind,hasGroups){
     else detail=row(metric,'high','Cao nhất',metric.max)+row(metric,'low','Thấp nhất',metric.min);
     return '<article class="pgb-mini"><b>'+metric.label+'</b>'+detail+'</article>';
   }).join('');
-  root.innerHTML='<h4>Nhận định theo '+label+'</h4><div class="pgb-mini-grid four">'+cards+'</div>';
+  return '<h4>Nhận định theo '+label+'</h4><div class="pgb-mini-grid four">'+cards+'</div>';
+}
+function pgBuildRenderGroupInsights_(comparisons,kind,hasGroups){
+  const root=pgb_('pgBuildGroupInsights');root.hidden=!hasGroups;
+  if(!hasGroups){root.replaceChildren();return;}
+  root.innerHTML=pgBuildGroupInsightsHtml_(comparisons,kind);
 }
 function pgBuildRenderGroups_(rows){
   const st=pgBuildState_,groups=pgBuildGroupRows_(rows),full=st.group==='trainer';
@@ -24081,7 +24269,7 @@ function channelMountView_(usePublic){
  }
  const slot=document.getElementById(usePublic?'pgBuildTrainers':'extensionChannelSlot');
  const tool=document.getElementById('channelTool');
- if(tool&&slot&&tool.parentNode!==slot)slot.append(tool);
+ if(tool){tool.classList.toggle('channel-trainer-light',usePublic);if(slot&&tool.parentNode!==slot)slot.append(tool);}
 }
 
 function channelPublicStatus_(){
@@ -24174,6 +24362,112 @@ function channelPublicAssign_(selected=''){
 const channelEscape_=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const channelNumber_=n=>n===null||n===undefined?'—':Number(n).toLocaleString('vi-VN');
 const channelShort_=s=>String(s||'').trim().split(/\s+/).slice(-2).join(' ');
+const TrainerPerformanceModel=(()=>{
+ const known=value=>Number.isSafeInteger(value)&&value>=0;
+ const sum=values=>{
+  const value=values.reduce((total,count)=>total+count,0);
+  return known(value)?value:null;
+ };
+ const ratio=(value,total)=>value!==null&&total>0?value/total*100:null;
+ const total=(rows,key)=>{
+  const values=rows.map(row=>row[key]).filter(known);
+  return {value:values.length?sum(values):null,channels:values.length};
+ };
+ function measures(row){
+  const comments=row.known&&row.videos.every(video=>known(video.comments))
+   ?sum(row.videos.map(video=>video.comments)):null;
+  const interactions=[row.likes,row.shares,comments];
+  const engagement=row.known&&interactions.every(known)?sum(interactions):null;
+  return {...row,comments,engagement,engagementRate:ratio(engagement,row.views),
+   avgViews:known(row.views)&&row.actual>0?row.views/row.actual:null};
+ }
+ function summarize(rows){
+  const rateRows=rows.filter(row=>known(row.engagement)&&known(row.views));
+  const viewRows=rows.filter(row=>known(row.views)&&row.actual>0);
+  const views=sum(viewRows.map(row=>row.views)),videos=sum(viewRows.map(row=>row.actual));
+  return {
+   comments:total(rows,'comments'),engagement:total(rows,'engagement'),
+   engagementRate:{value:ratio(sum(rateRows.map(row=>row.engagement)),sum(rateRows.map(row=>row.views))),channels:rateRows.length},
+   avgViews:{value:views!==null&&videos>0?views/videos:null,channels:viewRows.length,videos},
+  };
+ }
+ function report(baseReport,teamRows){
+  const descending=(a,b)=>(b??-1)-(a??-1);
+  const ordered=teamRows.map(measures).sort((a,b)=>descending(a.engagement,b.engagement)||
+   descending(a.engagementRate,b.engagementRate)||descending(a.views,b.views)||
+   String(a.id).localeCompare(String(b.id),'en',{numeric:true}));
+  const podium=new Map(ordered.filter(row=>row.engagement>0).slice(0,2).map((row,i)=>[String(row.id),i+1]));
+  const visible=new Set(baseReport.rows.map(row=>String(row.id)));
+  const rows=ordered.filter(row=>visible.has(String(row.id))).map(row=>({...row,interactionMedal:podium.get(String(row.id))||null}));
+  return {...baseReport,rows,performance:summarize(rows)};
+ }
+ return {report};
+})();
+
+function trainerPerformanceCards_(report){
+ const cards=report.performance,n=report.rows.length,e=channelEscape_;
+ const scope=metric=>metric.channels<n?metric.channels+'/'+n+' kênh đủ số':'Trong kỳ đang xem';
+ const details=[
+  ['Comment','comment',cards.comments,channelNumber_,scope(cards.comments)],
+  ['Tương tác','engagement',cards.engagement,channelNumber_,'Like + Share + Comment'],
+  ['Tỷ lệ tương tác','rate',cards.engagementRate,pgBuildPercent_,scope(cards.engagementRate)],
+  ['TB view/video','average',cards.avgViews,pgBuildNumber_,cards.avgViews.videos?channelNumber_(cards.avgViews.videos)+' video có view':'Chưa có video đủ số'],
+ ];
+ return details.map(([label,kind,metric,format,note])=>
+  `<div class="channel-stat trainer-stat-${kind}" data-trainer-stat="${kind}" title="${e(scope(metric))}"><span>${label}</span><strong>${format(metric.value)}</strong><small>${e(note)}${kind==='engagement'&&metric.channels<n?` <span>· ${metric.channels}/${n} kênh</span>`:''}</small></div>`).join('');
+}
+
+function trainerMedal_(trainer){
+ const rank=trainer.interactionMedal;
+ if(!rank)return '';
+ const label=(rank===1?'Huy chương vàng':'Huy chương bạc')+' · '+channelNumber_(trainer.engagement)+' tương tác trong kỳ';
+ return `<span class="trainer-medal" data-medal="${rank}" role="img" aria-label="${channelEscape_(label)}" title="${channelEscape_(label)}">${rank===1?'🥇':'🥈'}</span>`;
+}
+
+function trainerPerformanceTable_(report,period){
+ const e=channelEscape_,rows=report.rows,range=FollowerModel.window(period);
+ const groups=rows.map(row=>({key:String(row.id),label:row.name,region:row.region,totals:{
+  video:row.actual,views:row.views,avgViews:row.avgViews,engagementRate:row.engagementRate,
+ }}));
+ const comparisons=pgBuildCompareGroupMetrics_(groups);
+ const validEngagement=rows.filter(row=>Number.isSafeInteger(row.engagement));
+ const engagementMax=validEngagement.length?Math.max(...validEngagement.map(row=>row.engagement)):null;
+ const engagementMin=validEngagement.length?Math.min(...validEngagement.map(row=>row.engagement)):null;
+ const engagementCell=row=>{
+  const value=channelNumber_(row.engagement);
+  if(row.engagement===null||engagementMax===engagementMin)return value;
+  const level=row.engagement===engagementMax?'high':row.engagement===engagementMin?'low':'';
+  return level?`<span class="pgb-group-extreme ${level}" title="${level==='high'?'Cao nhất':'Thấp nhất'} trong phạm vi đang xem">${value}</span>`:value;
+ };
+ const tableRows=rows.map((row,index)=>{
+  const group=groups[index],metric=name=>pgBuildGroupMetricHtml_(group,comparisons[name]);
+  const follower=FollowerModel.row(row,period);
+  const followTip=follower.comparable?'Mốc '+follower.baselineLabel+' · '+channelNumber_(follower.first.count)+' → '+channelNumber_(follower.last.count):channelFollowerState_(follower);
+  const pct=row.pct===null?'—':pgBuildPercent_(row.pct);
+  const fill=row.pct===null?0:Math.min(row.pct,100);
+  return `<tr data-trainer-performance-row="${e(row.id)}">
+   <th scope="row"><button type="button" class="trainer-name-link" title="${e(row.name)}" data-channel-videos="${e(row.id)}">${channelTrainerLabel_(row)}</button><small>${e(row.region)}</small></th>
+   <td data-metric="video"><b>${metric('video')} / ${channelNumber_(row.target)}</b><div class="trainer-progress" aria-hidden="true"><i style="width:${fill}%"></i></div><small>${pct}</small></td>
+   <td data-metric="follower"><button type="button" class="channel-follow-detail trainer-follow-pair" data-channel-followers="${e(row.id)}" title="${e(followTip)}">${channelNumber_(follower.current)} <span class="${channelFollowerTone_(follower.delta)}">${channelFollowerSigned_(follower.delta)}</span></button></td>
+   <td data-metric="views"><b>${metric('views')}</b></td>
+   <td data-metric="likes">${channelNumber_(row.likes)}</td>
+   <td data-metric="shares">${channelNumber_(row.shares)}</td>
+   <td data-metric="comments">${channelNumber_(row.comments)}</td>
+   <td data-metric="average"><b>${metric('avgViews')}</b></td>
+   <td data-metric="engagement"><b>${engagementCell(row)}</b></td>
+   <td data-metric="rate"><b>${metric('engagementRate')}</b></td>
+  </tr>`;
+ }).join('');
+ return `<section class="channel-card trainer-performance" aria-labelledby="trainerPerformanceTitle">
+  <div class="trainer-performance-heading"><h3 id="trainerPerformanceTitle">Tiến độ và hiệu quả Trainer</h3><span class="trainer-medal-note">🥇 Vàng · 🥈 Bạc theo tổng tương tác toàn đội</span></div>
+  <div class="table-scroll trainer-performance-scroll" data-mobile-scroll tabindex="0" role="region" aria-label="Bảng tiến độ và tương tác của Trainer">
+   <table class="trainer-performance-table"><thead><tr><th scope="col">Trainer</th><th scope="col">Video / Target</th><th scope="col">Follower<small>Hiện tại / Tăng ${e(range.growthPeriod)}</small></th><th scope="col">View</th><th scope="col">Like</th><th scope="col">Share</th><th scope="col">Comment</th><th scope="col">TB view/video</th><th scope="col">Tương tác</th><th scope="col">Tỷ lệ tương tác</th></tr></thead><tbody>${tableRows||'<tr><td colspan="10">Chưa có Trainer trong bộ lọc.</td></tr>'}</tbody></table>
+  </div>
+  ${rows.length?`<div class="pgb-group-insights trainer-performance-review">${pgBuildGroupInsightsHtml_(comparisons,'trainer')}</div>`:''}
+  <p class="trainer-metrics-note">Tương tác = Like + Share + Comment. Tỷ lệ lấy tổng tương tác chia tổng view trên cùng nhóm kênh đủ số. Dấu — hiển thị khi thiếu dữ liệu hoặc mẫu số bằng 0.</p>
+ </section>`;
+}
+
 function channelRankReport_(report,period){
  const number=value=>Number.isFinite(value)?value:null;
  const descending=(a,b)=>a===null?(b===null?0:1):b===null?-1:b-a;
@@ -24193,9 +24487,9 @@ function channelRankIcon_(kind){
 }
 function channelTrainerLabel_(trainer){
  const e=channelEscape_,rank=trainer.rankInfo,badges=[];
- if(rank?.bestGrowth){const tip='Tăng follow tốt nhất từ '+rank.baselineLabel+': '+channelFollowerSigned_(rank.growth)+' follower · theo dữ liệu trong bộ lọc đang chọn.';badges.push(`<span class="channel-award channel-award-growth" role="img" aria-label="${e(tip)}" title="${e(tip)}">${channelRankIcon_('growth')}</span>`);}
- if(rank?.bestViral){const tip='Viral nhất: View + Like + Share = '+channelNumber_(rank.viral)+' · tổng chỉ số của video đăng trong kỳ.';badges.push(`<span class="channel-award channel-award-viral" role="img" aria-label="${e(tip)}" title="${e(tip)}">${channelRankIcon_('viral')}</span>`);}
- return `<span class="channel-trainer-label" data-channel-ranked-name="${e(trainer.id)}"><span class="channel-trainer-text">${e(channelShort_(trainer.name))}</span>${badges.length?`<span class="channel-awards">${badges.join('')}</span>`:''}</span>`;
+ if(!channelPublic_()&&rank?.bestGrowth){const tip='Tăng follow tốt nhất từ '+rank.baselineLabel+': '+channelFollowerSigned_(rank.growth)+' follower · theo dữ liệu trong bộ lọc đang chọn.';badges.push(`<span class="channel-award channel-award-growth" role="img" aria-label="${e(tip)}" title="${e(tip)}">${channelRankIcon_('growth')}</span>`);}
+ if(!channelPublic_()&&rank?.bestViral){const tip='Viral nhất: View + Like + Share = '+channelNumber_(rank.viral)+' · tổng chỉ số của video đăng trong kỳ.';badges.push(`<span class="channel-award channel-award-viral" role="img" aria-label="${e(tip)}" title="${e(tip)}">${channelRankIcon_('viral')}</span>`);}
+ return `<span class="channel-trainer-label" data-channel-ranked-name="${e(trainer.id)}"><span class="channel-trainer-text">${e(channelShort_(trainer.name))}</span>${channelPublic_()?trainerMedal_(trainer):''}${badges.length?`<span class="channel-awards">${badges.join('')}</span>`:''}</span>`;
 }
 function channelRankLegend_(){
  return `<div class="channel-rank-note" role="note"><div class="channel-rank-keys"><span><i class="channel-award channel-award-growth" aria-hidden="true">${channelRankIcon_('growth')}</i>Tăng follow tốt nhất</span><span><i class="channel-award channel-award-viral" aria-hidden="true">${channelRankIcon_('viral')}</i>Viral nhất</span></div><p>Xếp theo tăng follow ↓ · Bằng nhau xét View + Like + Share · Thiếu số tăng follow xếp cuối</p></div>`;
@@ -24247,8 +24541,12 @@ function channelDraw_(){
  const f=channelView_.filters,list=channelView_.data?.trainers||channelInitial_();let period;
  try{period=ChannelModel.period(f);}catch(e){channelMessage_(e.message,true);return;}
  const regions=[...new Set(list.map(t=>t.region).filter(Boolean))],trainers=list.filter(t=>!f.region||t.region===f.region);
- const selected=trainers.filter(t=>!f.trainer||String(t.id)===f.trainer),report=channelRankReport_(ChannelModel.report(selected,period),period),e=channelEscape_,num=channelNumber_;
- const followerRange=FollowerModel.window(period),publicScan=channelPublic_();
+ const selected=trainers.filter(t=>!f.trainer||String(t.id)===f.trainer),publicScan=channelPublic_();
+ const visibleReport=ChannelModel.report(selected,period),e=channelEscape_,num=channelNumber_;
+ const report=publicScan
+  ?TrainerPerformanceModel.report(visibleReport,ChannelModel.report(list,period).rows)
+  :channelRankReport_(visibleReport,period);
+ const followerRange=FollowerModel.window(period);
  const choices=(rows,value)=>rows.map(([v,label])=>`<option value="${e(v)}" ${v===value?'selected':''}>${e(label)}</option>`).join('');
  const videoText=report.totals.known?num(report.totals.actual):'—',pct=report.complete&&report.totals.target?Math.round(report.totals.actual/report.totals.target*1000)/10:null;
  root.innerHTML=`<div class="channel-heading channel-compact-heading"><div><h2>${publicScan?'Xây kênh Trainer':'Xây kênh TikTok'}</h2><p>3 bài/tuần · Theo dõi tiến độ và tương tác</p></div><div class="channel-heading-actions"><button type="button" class="secondary" data-channel-manage>Quản lý kênh</button><button type="button" class="secondary" id="channelSync" ${channelView_.busy||!channelView_.configured||publicScan&&!channelView_.data?.archivedAt?'disabled':''}>↻ ${publicScan?'Quét TikTok':'Đồng bộ TikTok'}</button></div></div>
@@ -24263,10 +24561,11 @@ function channelDraw_(){
  </div>
  <div class="channel-status" id="channelStatus" role="status" aria-live="polite">${publicScan?e(channelPublicStatus_()):channelView_.busy?'Đang đồng bộ video và chỉ số kênh…':`${period.from.split('-').reverse().join('/')} – ${period.to.split('-').reverse().join('/')} · Đã có dữ liệu ${report.totals.known}/${selected.length} Trainer`}</div>
  ${channelCompactSummary_(report,selected,period)}
+ ${publicScan?trainerPerformanceTable_(report,period):`
  ${channelRankLegend_()}
  <div class="channel-grid channel-grid-compact"><section class="channel-card channel-posts-panel"><div class="channel-panel-title"><h3>Tiến độ bài đăng</h3></div><p class="channel-panel-caption">3 bài/tuần · Giữ số thực khi vượt target</p><div class="channel-posts-head"><span>Trainer</span><span>Tiến độ</span><span>Bài / Target</span></div>
  ${report.rows.map(t=>`<div class="channel-chart-row" title="${e(t.name)} · ${t.actual===null?'Chưa đồng bộ':t.actual+'/'+t.target+' video'}"><div class="channel-chart-name" title="${e(t.name)}">${channelTrainerLabel_(t)}<small>${e(t.region)}</small></div><div class="channel-track ${t.known?'':'unknown'}" role="img" aria-label="${e(t.name)}: ${t.actual===null?'chưa đồng bộ':t.actual+'/'+t.target+' video'}">${t.known?`<i style="width:${Math.min(100,t.pct||0)}%"></i>`:''}</div><div class="channel-chart-value">${t.known?num(t.actual)+'/'+num(t.target):'— / '+num(t.target)}<small>${t.pct===null?'Chưa đồng bộ':num(t.pct)+'%'}</small></div></div>`).join('')||'<div class="channel-empty">Chưa có Trainer trong phạm vi.</div>'}
- </section>${channelMetricsCard_(report,period)}</div>
+ </section>${channelMetricsCard_(report,period)}</div>`}
  <section class="channel-card channel-rhythm-panel"><h3>Nhịp đăng video</h3><p>${period.days>35?'Theo từng nhóm 7 ngày':'Theo ngày'} · Giờ Việt Nam</p>${channelTimeline_(report)}
  </section>
  <section class="channel-card channel-hashtag-panel" id="channelHashtagPanel" aria-label="Tracking hashtag TikTok"></section>
@@ -24292,7 +24591,7 @@ function channelTimeline_(report){
  const max=Math.max(1,...report.bins.map(b=>b.count));return `<div class="channel-timeline" role="img" aria-label="Số video đăng theo thời gian">${report.bins.map((b,i)=>`<div class="channel-day" title="${b.from} – ${b.to}: ${b.count} video"><div class="channel-day-bar" style="height:${Math.max(1,b.count/max*110)}px">${b.count?`<span>${b.count}</span>`:''}</div><small>${report.bins.length>16&&i%3?'':b.from.slice(5).split('-').reverse().join('/')}</small></div>`).join('')}</div>`;
 }
 function channelDialog_(title,html){
- document.querySelector('.channel-overlay')?.remove();const ov=document.createElement('div');ov.className='channel-overlay';ov.innerHTML=`<div class="channel-dialog" role="dialog" aria-modal="true" aria-label="${channelEscape_(title)}"><button type="button" class="channel-close" aria-label="Đóng">×</button><h3>${channelEscape_(title)}</h3>${html}</div>`;
+ document.querySelector('.channel-overlay')?.remove();const ov=document.createElement('div');ov.className=channelPublic_()?'channel-overlay channel-trainer-light':'channel-overlay';ov.innerHTML=`<div class="channel-dialog" role="dialog" aria-modal="true" aria-label="${channelEscape_(title)}"><button type="button" class="channel-close" aria-label="Đóng">×</button><h3>${channelEscape_(title)}</h3>${html}</div>`;
  const close=()=>ov.remove();ov.querySelector('.channel-close').onclick=close;ov.onclick=e=>{if(e.target===ov)close();};ov.onkeydown=e=>{if(e.key==='Escape')close();};document.body.append(ov);ov.querySelector('button')?.focus();return ov;
 }
 async function channelConnect_(id,followerStats=false){
@@ -24416,7 +24715,7 @@ function channelCompactSummary_(report,trainers,period){
  const progress=report.complete&&report.totals.target?channelNumber_(Math.round(report.totals.actual/report.totals.target*1000)/10)+'%':known+'/'+trainers.length+' kênh có dữ liệu';
  const average=team.average===null?'—':(team.average>0?'+':'')+new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(team.average),teamLabel=isAdmin()||channelView_.data?.overviewScope==='team'?'TB toàn team':'TB khu vực';
  const coverage=follower.comparable+'/'+trainers.length+' kênh · '+follower.growthPeriod,averageTip='Trung bình = tổng tăng / số kênh đủ dữ liệu trong phạm vi tài khoản: '+team.comparable+'/'+team.total+' kênh. '+(team.complete?'Đã đủ dữ liệu.':'Chưa đủ dữ liệu toàn bộ; không tính kênh thiếu mốc là 0.');
- return `<div class="channel-summary channel-summary-compact"><div class="channel-stat"><span>Bài đăng</span><strong>${channelFollowerCount_(known?report.totals.actual:null)}<em> / ${channelNumber_(report.totals.target)}</em></strong><small>${e(progress)}</small></div><div class="channel-stat channel-follow-stat"><span>↑ Tăng follow</span><strong title="${e((follower.complete?'Tổng tăng':'Tổng tăng đã ghi nhận')+' '+follower.growthPeriod+' · '+channelFollowerSigned_(follower.delta))}">${channelFollowerCount_(follower.delta,true)}</strong><small class="channel-team-average" title="${e(averageTip)}">${teamLabel}: <b>${e(average)}</b><span class="channel-average-unit"> FL/Trainer</span>${team.complete?'':` <span class="channel-average-coverage">(${team.comparable}/${team.total})</span>`}</small><small class="channel-follow-coverage">${e(coverage)} <button type="button" class="channel-stat-info" data-channel-follow-help title="Cách tính follower">ⓘ</button></small></div><div class="channel-stat channel-view-stat" title="Tổng lượt xem hiện tại của video đăng trong kỳ, theo bộ lọc đang chọn; không phải lượt xem tăng riêng trong kỳ."><span>◉ View</span><strong>${channelFollowerCount_(report.totals.viewKnown?report.totals.views:null)}</strong><small>Video trong kỳ${report.totals.viewKnown<trainers.length?` · ${report.totals.viewKnown}/${trainers.length} kênh có số View`:""}</small></div><div class="channel-stat channel-like-stat"><span>♥ Like</span><strong>${channelFollowerCount_(known&&(!channelPublic_()||report.rows.some(t=>t.likes!==null))?report.totals.likes:null)}</strong><small>Video trong kỳ</small></div><div class="channel-stat channel-share-stat"><span>↗ Share</span><strong>${channelFollowerCount_(known&&(!channelPublic_()||report.rows.some(t=>t.shares!==null))?report.totals.shares:null)}</strong><small>Video trong kỳ</small></div></div>`;
+ return `<div class="channel-summary channel-summary-compact"><div class="channel-stat"><span>Bài đăng</span><strong>${channelFollowerCount_(known?report.totals.actual:null)}<em> / ${channelNumber_(report.totals.target)}</em></strong><small>${e(progress)}</small></div><div class="channel-stat channel-follow-stat"><span>↑ Tăng follow</span><strong title="${e((follower.complete?'Tổng tăng':'Tổng tăng đã ghi nhận')+' '+follower.growthPeriod+' · '+channelFollowerSigned_(follower.delta))}">${channelFollowerCount_(follower.delta,true)}</strong><small class="channel-team-average" title="${e(averageTip)}">${teamLabel}: <b>${e(average)}</b><span class="channel-average-unit"> FL/Trainer</span>${team.complete?'':` <span class="channel-average-coverage">(${team.comparable}/${team.total})</span>`}</small><small class="channel-follow-coverage">${e(coverage)} <button type="button" class="channel-stat-info" data-channel-follow-help title="Cách tính follower">ⓘ</button></small></div><div class="channel-stat channel-view-stat" title="Tổng lượt xem hiện tại của video đăng trong kỳ, theo bộ lọc đang chọn; không phải lượt xem tăng riêng trong kỳ."><span>◉ View</span><strong>${channelFollowerCount_(report.totals.viewKnown?report.totals.views:null)}</strong><small>Video trong kỳ${report.totals.viewKnown<trainers.length?` · ${report.totals.viewKnown}/${trainers.length} kênh có số View`:""}</small></div><div class="channel-stat channel-like-stat"><span>♥ Like</span><strong>${channelFollowerCount_(known&&(!channelPublic_()||report.rows.some(t=>t.likes!==null))?report.totals.likes:null)}</strong><small>Video trong kỳ</small></div><div class="channel-stat channel-share-stat"><span>↗ Share</span><strong>${channelFollowerCount_(known&&(!channelPublic_()||report.rows.some(t=>t.shares!==null))?report.totals.shares:null)}</strong><small>Video trong kỳ</small></div>${channelPublic_()?trainerPerformanceCards_(report):''}</div>`;
 }
 function channelMetricCompact_(value,signed=false){return value===null||value===undefined?'—':(signed&&value>0?'+':'')+new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:1}).format(value);}
 function channelMetricsCard_(report,period){
