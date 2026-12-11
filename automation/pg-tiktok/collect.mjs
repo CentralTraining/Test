@@ -39,7 +39,9 @@ async function scan(account,job){
     const posted=day(entry.timestamp*1000);if(posted<job.from||posted>job.to||seen.has(id))continue;seen.add(id);
     const text=[entry.title,entry.description].filter(v=>typeof v==='string').join(' '),tags=[...text.matchAll(/#([\p{L}\p{N}_]{1,80})/gu)].map(m=>m[1].normalize('NFC').toLowerCase());
     // yt-dlp's TikTok extractor maps repost_count to TikTok stats.shareCount/share_count.
-    videos.push({id,day:posted,postedAt:new Date(entry.timestamp*1000).toISOString(),durationSeconds:typeof entry.duration==='number'&&Number.isFinite(entry.duration)&&entry.duration>0?entry.duration:null,views:integer(entry.view_count),likes:integer(entry.like_count),comments:integer(entry.comment_count),shares:integer(entry.repost_count),hashtags:[...new Set(tags)].slice(0,100)});
+    const parts=[...new Set([entry.title,entry.description].filter(value=>typeof value==='string'))];
+    const caption=parts.length?Array.from(parts.join('\n')).slice(0,5000).join(''):undefined;
+    videos.push({id,day:posted,caption,postedAt:new Date(entry.timestamp*1000).toISOString(),durationSeconds:typeof entry.duration==='number'&&Number.isFinite(entry.duration)&&entry.duration>0?entry.duration:null,views:integer(entry.view_count),likes:integer(entry.like_count),comments:integer(entry.comment_count),shares:integer(entry.repost_count),hashtags:[...new Set(tags)].slice(0,100)});
   }
   const secUid=[profile.channel_id,...entries.slice(0,3).map(v=>v.channel_id),account.secUid].find(v=>typeof v==='string'&&/^MS4[a-zA-Z0-9_-]{10,197}$/.test(v))||null;
   return {handle:account.handle,status:'ok',followerProfile:profile.followerProfile,from:job.from,to:job.to,postsComplete:entries.length<job.limitVideos&&!missingDates,secUid,videos};
