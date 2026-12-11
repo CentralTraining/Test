@@ -23956,14 +23956,15 @@ const ChannelHashtagModel=(()=>{
   return {videos:videos.length,trainers:new Set(videos.map(v=>String(v.trainerId))).size,
     views:sum('views'),likes:sum('likes'),comments:sum('comments'),shares:sum('shares')};
  }
- function report(items,tags,active,period){
+ function report(items,tags,active,period,contains=false){
   const watch=parse(tags),unique=new Map();
   for(const item of items){
    if(!item.captionKnown||!item.id||!Number.isFinite(Date.parse(item.createdAt)))continue;
    const day=new Date(Date.parse(item.createdAt)+7*3600000).toISOString().slice(0,10);
    if(day<period.from||day>period.to)continue;
-   const found=extract([item.caption,item.title].filter(value=>typeof value==='string').join('\n'));
-   const matched=watch.filter(tag=>found.includes(tag));
+   const text=[item.caption,item.title].filter(value=>typeof value==='string').join('\n');
+   const words=contains?normalize(text):extract(text);
+   const matched=watch.filter(tag=>words.includes(tag));
    if(matched.length&&!unique.has(String(item.id)))unique.set(String(item.id),{...item,matched,day});
   }
   const all=[...unique.values()].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)||String(a.id).localeCompare(String(b.id)));
@@ -24095,7 +24096,7 @@ function channelDrawHashtags_(root,report,period){
  const expected=report.rows.filter(t=>t.known&&t.connected).reduce((n,t)=>n+t.videos.length,0);
  const checked=entries.filter(({cache})=>cache?.complete).length;
  const ready=known>0||(expected===0&&report.rows.length>0&&report.rows.every(t=>t.known&&t.connected));
- const stats=ChannelHashtagModel.report(items,state.tags,state.active,period),v=stats.totals;
+ const stats=ChannelHashtagModel.report(items,state.tags,state.active,period,channelPublic_()),v=stats.totals;
  const metrics=[['Video khớp',v.videos],['Trainer tham gia',v.trainers],['Lượt xem',v.views],['Lượt thích',v.likes],['Bình luận',v.comments],['Chia sẻ',v.shares]];
  const readTimes=entries.map(({cache})=>cache?.readAt).filter(Boolean).sort();
  const coverage='Đã có nội dung '+known+'/'+expected+' video đã đồng bộ · đã đọc lại '+checked+'/'+report.rows.length+' kênh';
@@ -24114,7 +24115,7 @@ function channelDrawHashtags_(root,report,period){
   <div class="channel-hashtag-status" role="status" aria-live="polite"><span>${e(state.progress|| (ready?coverage:'Bấm Cập nhật hashtag để đọc nội dung video trong kỳ.'))}</span>${state.progress&&ready?`<small>${e(coverage)}</small>`:''}${ready?`<small>${e(sourceLabel)}${observedTimes.length?' Mốc gần nhất: '+e(channelFollowerDate_(observedTimes.at(-1))):''}</small>`:''}${readTimes.length?`<small>Lần đọc lại gần nhất: ${e(channelFollowerDate_(readTimes.at(-1)))}</small>`:''}</div>
   ${state.errors.size?`<details class="channel-hashtag-errors"><summary>${state.errors.size} kênh còn thiếu dữ liệu trong lượt này</summary><ul>${[...state.errors].map(([id,message])=>`<li>${e(report.rows.find(t=>String(t.id)===id)?.name||'Kênh')}: ${e(message)}</li>`).join('')}</ul></details>`:''}
   <div class="channel-hashtag-stats">${metrics.map(([label,value])=>`<div><span>${label}</span><strong title="${ready?num(value):'Chưa đọc dữ liệu'}">${ready?compact(value):'—'}</strong></div>`).join('')}</div>
-  <p class="channel-hashtag-note">Hashtag được đối chiếu trong cả tiêu đề và caption. Tổng tính các video khớp trong kỳ, theo dữ liệu mới hoặc mốc đồng bộ được ghi rõ. Một video có nhiều hashtag chỉ tính một lần; các lượt tương tác không phải số tăng riêng trong kỳ.</p>
+  <p class="channel-hashtag-note">${channelPublic_()?'Khớp khi tiêu đề hoặc mô tả có cụm ký tự đã gán, kể cả viết hoa, viết thường hoặc thiếu dấu #.':'Hashtag được đối chiếu trong cả tiêu đề và caption.'} Tổng tính các video khớp trong kỳ, theo dữ liệu mới hoặc mốc đồng bộ được ghi rõ. Một video có nhiều hashtag chỉ tính một lần; các lượt tương tác không phải số tăng riêng trong kỳ.</p>
   <h4>Theo Trainer</h4><div class="channel-hashtag-trainers" role="table" aria-label="Chỉ số hashtag theo Trainer"><div class="channel-hashtag-row channel-hashtag-head" role="row"><span>Trainer</span><span>Video</span><span>View</span><span>Like</span><span>Bình luận</span><span>Share</span></div>${entries.map(({t,cache})=>{
    const own=stats.videos.filter(video=>video.trainerId===String(t.id)),total=ChannelHashtagModel.totals(own),observed=channelHashtagObservedItems_(t,cache);
    const read=observed.filter(video=>video.captionKnown).length,hasStored=observed.some(video=>video.snapshotFallback);
