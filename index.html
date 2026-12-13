@@ -4536,7 +4536,7 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
 
     <div id="panel-set-campaign" class="panel">
       <div class="form-card" style="max-width:none;margin-bottom:18px;">
-        <h3 id="campaignFormHeading" style="font-size:var(--body);margin:0 0 10px;color:var(--green-dark);">Tạo chiến dịch mới</h3>
+        <h3 style="font-size:var(--body);margin:0 0 10px;color:var(--green-dark);">Tạo chiến dịch mới</h3>
         <p class="section-desc" style="margin-bottom:10px;">Mỗi chiến dịch gắn với 1 tháng cụ thể và thuộc 1 trong 3 nhóm: Nội bộ, Đối tác, Truyền thông. Khi qua tháng mới, tạo lại chiến dịch phù hợp thực tế công việc — dữ liệu tháng cũ vẫn được lưu để tra cứu sau này.</p>
         <div class="form-grid-4">
           <div class="form-row"><label>Tên chiến dịch</label><input type="text" id="newCampaignName" placeholder="VD: Coaching PGs mới đợt 2"></div>
@@ -4552,14 +4552,9 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
             <select id="newCampaignSubtype"></select>
           </div>
         </div>
-        <div class="form-row" id="campaignSaleTestTargetRow" style="max-width:270px;" hidden>
-          <label for="campaignSaleTestTarget">Target Sale (bài/người)</label>
-          <input type="number" min="1" step="1" inputmode="numeric" id="campaignSaleTestTarget" placeholder="Chưa đặt target" aria-describedby="campaignSaleTestTargetHelp" disabled>
-          <small id="campaignSaleTestTargetHelp">Số bài đạt điểm tối đa để mỗi Sale hoàn thành.</small>
-        </div>
         <button class="primary" id="addCampaignBtn">+ Thêm chiến dịch</button>
         <button class="secondary" id="cancelEditCampaignBtn" style="display:none;">Hủy sửa</button>
-        <span class="save-msg" id="campaignSaveMsg" role="status" style="display:none;"></span>
+        <span class="save-msg" id="campaignSaveMsg" style="display:none;"></span>
       </div>
 
       <div class="scope-filters">
@@ -4584,6 +4579,17 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
         </div>
       </div>
       <div id="targetCampaignContext" class="campaign-context"></div>
+      <form id="testOnlineSaleTargetForm" class="form-card form-compact" style="margin-bottom:10px;" hidden novalidate>
+        <div style="display:grid;grid-template-columns:minmax(0,165px) minmax(0,max-content);gap:8px;align-items:end;">
+          <div class="form-row" style="min-width:0;margin:0;">
+            <label for="targetSaleTestInput">Target Sale (bài/người)</label>
+            <input type="number" name="saleTarget" id="targetSaleTestInput" min="1" step="1" inputmode="numeric" placeholder="Chưa đặt target" aria-describedby="testOnlineSaleTargetHelp">
+          </div>
+          <button type="submit" class="primary" id="saveSaleTestTargetBtn">Lưu Target Sale</button>
+        </div>
+        <small id="testOnlineSaleTargetHelp" style="display:block;margin-top:6px;color:var(--muted);">Số bài đạt điểm tối đa mỗi Sale cần hoàn thành. Để trống nếu chưa đặt.</small>
+        <div id="testOnlineSaleTargetStatus" class="save-msg" style="font-size:var(--cap);" role="status"></div>
+      </form>
       <div class="scope-filters" id="targetDoitacViewModeBox" style="display:none;margin-bottom:10px;">
         <span class="scope-label">Xem theo:</span>
         <select id="targetDoitacViewModeSelect">
@@ -17953,20 +17959,13 @@ document.getElementById('exportShopTrainerBtn').addEventListener('click', ()=>{
 /* ============ CHIẾN DỊCH ============ */
 const CAMPAIGN_GROUP_LABELS = { noibo:'Nội bộ', doitac:'Đối tác', truyenthong:'Truyền thông' };
 let editingCampaignId = null;
-function syncCampaignSaleTestTarget_(){
-  const visible=isAdmin()&&document.getElementById('newCampaignGroup').value==='noibo'&&document.getElementById('newCampaignSubtype').value==='testonline';
-  document.getElementById('campaignSaleTestTargetRow').hidden=!visible;
-  document.getElementById('campaignSaleTestTarget').disabled=!visible;
-}
 function populateCampaignSubtypeSelect(group, selected){
   const sel = document.getElementById('newCampaignSubtype');
   const opts = CAMPAIGN_SUBTYPE_OPTIONS[group]||[];
   sel.innerHTML = opts.map(o=>`<option value="${o.key}">${o.label}</option>`).join('');
   if(selected && opts.some(o=>o.key===selected)) sel.value = selected;
-  syncCampaignSaleTestTarget_();
 }
 document.getElementById('newCampaignGroup').addEventListener('change', (e)=>{ populateCampaignSubtypeSelect(e.target.value); });
-document.getElementById('newCampaignSubtype').addEventListener('change',syncCampaignSaleTestTarget_);
 function populateCampaignMonthFilter(){
   const sel = document.getElementById('campaignMonthFilter');
   const months = Array.from(new Set(campaigns.map(c=>c.month).concat([currentMonth]))).filter(Boolean).sort().reverse();
@@ -17994,7 +17993,7 @@ function renderCampaignList(){
       <td><strong>${c.name}</strong></td>
       <td>${monthLabel(c.month)}</td>
       <td><span class="group-badge group-${c.group}">${CAMPAIGN_GROUP_LABELS[c.group]||c.group}</span></td>
-      <td>${campaignSubtypeLabel(c.group, campaignSubtype(c))}${saleFrequencyX_(c,'test')===null?'':`<small style="display:block;">Sale · ${saleFrequencyX_(c,'test')} bài/người</small>`}</td>
+      <td>${campaignSubtypeLabel(c.group, campaignSubtype(c))}</td>
       <td>${isAdmin()?`<button class="secondary" data-edit-campaign="${c.id}" style="margin-right:6px;">Sửa</button><button class="secondary" data-dup-campaign="${c.id}" style="margin-right:6px;">Nhân bản</button><button class="danger" data-remove-campaign="${c.id}">Xóa</button>`:''}</td>
     </tr>`).join('');
   body.querySelectorAll('[data-remove-campaign]').forEach(btn=>btn.addEventListener('click', async ()=>{
@@ -18059,9 +18058,7 @@ function startEditCampaign(id){
   document.getElementById('newCampaignName').value = c.name;
   document.getElementById('newCampaignMonth').value = c.month;
   document.getElementById('newCampaignGroup').value = c.group;
-  document.getElementById('campaignSaleTestTarget').value = saleFrequencyX_(c,'test')??'';
   populateCampaignSubtypeSelect(c.group, campaignSubtype(c));
-  document.getElementById('campaignFormHeading').textContent = 'Chỉnh sửa chiến dịch';
   document.getElementById('addCampaignBtn').textContent = 'Lưu chỉnh sửa';
   document.getElementById('cancelEditCampaignBtn').style.display = 'inline-block';
 }
@@ -18070,57 +18067,32 @@ function resetCampaignForm(){
   document.getElementById('newCampaignName').value = '';
   document.getElementById('newCampaignMonth').value = currentMonth;
   document.getElementById('newCampaignGroup').value = 'noibo';
-  document.getElementById('campaignSaleTestTarget').value = '';
   populateCampaignSubtypeSelect('noibo');
-  document.getElementById('campaignFormHeading').textContent = 'Tạo chiến dịch mới';
   document.getElementById('addCampaignBtn').textContent = '+ Thêm chiến dịch';
   document.getElementById('cancelEditCampaignBtn').style.display = 'none';
 }
 document.getElementById('cancelEditCampaignBtn').addEventListener('click', resetCampaignForm);
-document.getElementById('addCampaignBtn').addEventListener('click',async event=>{
-  const button=event.currentTarget;
-  if(!isAdmin()||button.disabled)return;
-  const name=document.getElementById('newCampaignName').value.trim();
-  const month=document.getElementById('newCampaignMonth').value||currentMonth;
-  const group=document.getElementById('newCampaignGroup').value;
-  const subtype=document.getElementById('newCampaignSubtype').value;
-  const msg=document.getElementById('campaignSaveMsg');
-  const message=(value,color)=>{msg.textContent=value;msg.style.display='block';msg.style.color=color;};
-  if(!name){message('Vui lòng nhập tên chiến dịch.','var(--red)');return;}
-
-  const saleInput=document.getElementById('campaignSaleTestTarget');
-  const hasSaleTarget=group==='noibo'&&subtype==='testonline'&&saleInput.value!=='';
-  const saleTarget=hasSaleTarget?saleInput.valueAsNumber:null;
-  if(group==='noibo'&&subtype==='testonline'&&(saleInput.validity.badInput||hasSaleTarget&&(!Number.isSafeInteger(saleTarget)||saleTarget<1))){
-    message('Target Sale phải là số bài nguyên từ 1 trở lên.','var(--red)');
-    saleInput.focus();return;
+document.getElementById('addCampaignBtn').addEventListener('click', async ()=>{
+  if(!isAdmin()) return;
+  const name = document.getElementById('newCampaignName').value.trim();
+  const month = document.getElementById('newCampaignMonth').value || currentMonth;
+  const group = document.getElementById('newCampaignGroup').value;
+  const subtype = document.getElementById('newCampaignSubtype').value;
+  const msg = document.getElementById('campaignSaveMsg');
+  if(!name){ msg.style.display='block'; msg.style.color='var(--red)'; msg.textContent='Vui lòng nhập tên chiến dịch.'; return; }
+  if(editingCampaignId){
+    const c = campaigns.find(x=>x.id===editingCampaignId);
+    if(c){ c.name=name; c.month=month; c.group=group; c.subtype=subtype; }
+    msg.textContent='Đã lưu chỉnh sửa.';
+  } else {
+    campaigns.push({ id:uid('cp'), name, month, group, subtype });
+    msg.textContent='Đã thêm chiến dịch.';
   }
-
-  const editId=editingCampaignId,owner=session.userId;
-  const sameOwner=()=>isAdmin()&&session.userId===owner;
-  button.disabled=true;
-  try{
-    const source=await dbGetMulti(['campaigns']);
-    if(!sameOwner()||editingCampaignId!==editId)return;
-    if(!Object.hasOwn(source,'campaigns')||source.campaigns!==null&&!Array.isArray(source.campaigns)){
-      throw Error('Chưa đọc được danh sách chiến dịch. Hãy thử lại.');
-    }
-    const latest=source.campaigns||[];
-    const previous=editId?latest.find(item=>item.id===editId):null;
-    if(editId&&!previous)throw Error('Chiến dịch không còn trong danh sách. Hãy tải lại trang.');
-    const campaign={...previous,id:editId||uid('cp'),name,month,group,subtype};
-    if(saleTarget===null)delete campaign.saleTestOnlineMinPass;
-    else campaign.saleTestOnlineMinPass=saleTarget;
-    const next=editId?latest.map(item=>item.id===editId?campaign:item):[...latest,campaign];
-    await saveCampaignData_([['campaigns',next]]);
-    if(!sameOwner())return;
-    campaigns=next;
-    if(editingCampaignId===editId)resetCampaignForm();
-    renderCampaignList();
-    message(editId?'Đã lưu chỉnh sửa.':'Đã thêm chiến dịch.','var(--green-ok)');
-  }catch(error){
-    if(sameOwner())message(error.message||'Chưa lưu được chiến dịch.','var(--red)');
-  }finally{button.disabled=false;}
+  await dbSet('campaigns', campaigns);
+  resetCampaignForm();
+  msg.style.display='block'; msg.style.color='var(--green-ok)';
+  setTimeout(()=>{msg.style.display='none';},2000);
+  renderCampaignList();
 });
 
 function populateTargetMonthFilter_(){
@@ -19275,9 +19247,87 @@ async function loadFrequencyProgress_(camp){
   return data;
 }
 function frequencyPgKey_(p){ return String(p.code||p.id||'').trim().toUpperCase(); }
+function isTestOnlineSaleTargetCampaign_(camp){
+  return camp?.group==='noibo'&&campaignSubtype(camp)==='testonline';
+}
+
+function renderTestOnlineSaleTargetSettings_(camp){
+  const form=document.getElementById('testOnlineSaleTargetForm');
+  const visible=isAdmin()&&isTestOnlineSaleTargetCampaign_(camp);
+  form.hidden=!visible;
+  const target=visible?saleFrequencyX_(camp,'test')??'':'';
+  const context=visible?JSON.stringify([frequencyTargetOwner_(),camp.id,camp.month,target]):'';
+  if(form.dataset.campaignContext===context)return;
+  form.dataset.campaignContext=context;
+  form.elements.saleTarget.value=target;
+  document.getElementById('testOnlineSaleTargetStatus').textContent='';
+}
+
+let testOnlineSaleTargetSaving_=false;
+document.getElementById('testOnlineSaleTargetForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const select=document.getElementById('targetCampaignSelect');
+  const camp=campaigns.find(item=>item.id===select.value);
+  if(!isAdmin()||form.hidden||!isTestOnlineSaleTargetCampaign_(camp)||testOnlineSaleTargetSaving_)return;
+
+  const input=form.elements.saleTarget;
+  const button=document.getElementById('saveSaleTestTargetBtn');
+  const status=document.getElementById('testOnlineSaleTargetStatus');
+  const message=(text,error=false)=>{
+    status.textContent=text;
+    status.style.color=error?'var(--red)':'var(--green-dark)';
+  };
+  const target=input.value===''?null:input.valueAsNumber;
+  if(input.validity.badInput||(target!==null&&(!Number.isSafeInteger(target)||target<1))){
+    message('Target Sale phải là số bài nguyên từ 1 trở lên.',true);
+    input.focus();
+    return;
+  }
+  if(frequencyTargetSaveBusy_){
+    message('Target PGs đang được lưu. Hãy thử lại sau khi lưu xong.',true);
+    return;
+  }
+
+  const owner=frequencyTargetOwner_(),context=form.dataset.campaignContext;
+  const sameOwner=()=>isAdmin()&&frequencyTargetOwner_()===owner;
+  const sameSelection=()=>sameOwner()&&select.value===camp.id&&form.dataset.campaignContext===context;
+  testOnlineSaleTargetSaving_=true;
+  input.disabled=button.disabled=true;
+  message('Đang lưu Target Sale…');
+  try{
+    const {campaigns:latest}=await dbGetMulti(['campaigns']);
+    if(!sameSelection())return;
+    if(!Array.isArray(latest))throw Error('Chưa đọc được danh sách chiến dịch. Hãy thử lại.');
+    const stored=latest.find(item=>item.id===camp.id);
+    if(!isTestOnlineSaleTargetCampaign_(stored)||stored.month!==camp.month){
+      throw Error('Chiến dịch đã thay đổi. Hãy tải lại trang.');
+    }
+    const updated={...stored};
+    if(target===null)delete updated.saleTestOnlineMinPass;
+    else updated.saleTestOnlineMinPass=target;
+    const next=latest.map(item=>item.id===camp.id?updated:item);
+    await saveCampaignData_([['campaigns',next]]);
+    if(!sameOwner())return;
+    const selected=sameSelection();
+    campaigns=next;
+    if(selected){
+      renderTestOnlineSaleTargetSettings_(updated);
+      message(target===null?'Đã bỏ Target Sale.':'Đã lưu Target Sale.');
+    }
+  }catch(error){
+    if(sameSelection())message(error.message||'Chưa lưu được Target Sale. Hãy thử lại.',true);
+  }finally{
+    testOnlineSaleTargetSaving_=false;
+    input.disabled=button.disabled=false;
+    if(sameSelection()&&status.textContent==='Đang lưu Target Sale…')status.textContent='';
+  }
+});
+
 async function renderTargetTable(){
   const campId = document.getElementById('targetCampaignSelect').value;
   const camp = campaigns.find(c=>c.id===campId);
+  renderTestOnlineSaleTargetSettings_(camp);
   const ctx = document.getElementById('targetCampaignContext');
   const theadEl = document.getElementById('targetTableThead');
   const body = document.getElementById('targetTableBody');
@@ -19498,17 +19548,20 @@ async function renderTargetTable(){
   }
 }
 document.getElementById('editTargetBtn').addEventListener('click', async ()=>{
-  if(!isAdmin()) return;
+  if(!isAdmin()||testOnlineSaleTargetSaving_) return;
   const camp = campaigns.find(c=>c.id===document.getElementById('targetCampaignSelect').value);
   if(!camp) return;
   if(camp.group==='doitac'&&campaignSubtype(camp)==='ftf'){await editFtfDemoTarget_(camp);return;}
+  if(frequencyTargetSaveBusy_)return;
   const beforeLocked=camp.targetLocked;
   camp.targetLocked = false;
-  if(!await dbSet('campaigns', campaigns)){camp.targetLocked=beforeLocked;frequencyTargetMessage_('Chưa mở khóa được Target. Vui lòng thử lại.',true);return;}
+  frequencyTargetSaveBusy_=true;
+  const saved=await dbSet('campaigns', campaigns).finally(()=>{frequencyTargetSaveBusy_=false;});
+  if(!saved){camp.targetLocked=beforeLocked;frequencyTargetMessage_('Chưa mở khóa được Target. Vui lòng thử lại.',true);return;}
   renderTargetTable();
 });
 document.getElementById('saveTargetBtn').addEventListener('click', async ()=>{
-  if(!isAdmin()) return;
+  if(!isAdmin()||testOnlineSaleTargetSaving_) return;
   const campId = document.getElementById('targetCampaignSelect').value;
   const camp = campaigns.find(c=>c.id===campId);
   if(!camp) return;
