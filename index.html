@@ -3169,6 +3169,18 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
 .hcd-campaign-note{margin-bottom:12px;padding:10px 12px;}
 .hct-campaign-meta .hct-note-marker{color:#1d6748;font-weight:700;}
 </style>
+<style>
+.ftf-target-import-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.ftf-target-import-tools>input,.ftf-target-import-tools>button{max-width:100%;min-width:0;}
+.ftf-target-audit-error{color:var(--red);}
+.ftf-target-audit-issues,.ftf-target-audit-trainers{padding-inline-start:22px;overflow-wrap:anywhere;}
+.ftf-target-audit-trainers li{margin:7px 0;}
+.ftf-target-audit-trainers small{display:block;color:var(--muted);}
+.ftf-target-audit-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px;margin:10px 0;}
+.ftf-target-audit-totals div{padding:8px;border:1px solid var(--line);border-radius:8px;}
+.ftf-target-audit-totals dt{font-weight:700;}
+.ftf-target-audit-totals dd{margin:4px 0 0;overflow-wrap:anywhere;}
+</style>
 </head>
 <body>
 
@@ -5198,7 +5210,8 @@ async function fetchGoogleSheetRows_(sheetId, sheetName, opts){
   opts = opts || {};
   const _isRetry = opts._isRetry;
   const allowFallback = opts.allowFallback!==false; // false khi đang lấy 1-trong-nhiều sheet (VD FTF cần cả "Tong Hop F2F" lẫn "Chi Tiet Check-in") — fallback về sheet đầu tiên trong trường hợp này RẤT NGUY HIỂM: có thể vô tình lấy TRÙNG dữ liệu của sheet kia, làm sai lệch số liệu mà không báo lỗi gì. Chỉ nên tự fallback khi CHẮC CHẮN chỉ cần đúng 1 sheet (VD Target FTF).
-  const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&headers=1${sheetName?`&sheet=${encodeURIComponent(sheetName)}`:''}`;
+  const selector=opts.gid!==undefined?`&gid=${encodeURIComponent(opts.gid)}`:sheetName?`&sheet=${encodeURIComponent(sheetName)}`:'';
+  const url=`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&headers=1${selector}`;
   let res;
   try{
     res = await fetch(url);
@@ -5371,7 +5384,7 @@ function promptGoogleSheetLink_(hint,defaultSheetNames,storageKey,options={}){
    try{
     const results=[];
     for(const name of cfg.sheetNames.length?cfg.sheetNames:[null]){
-     const rows=await fetchGoogleSheetRows_(parseGoogleSheetId_(cfg.url),name);
+     const rows=options.loadRows?await options.loadRows(cfg,name):await fetchGoogleSheetRows_(parseGoogleSheetId_(cfg.url),name);
      results.push(`${name||'Sheet đầu tiên'}: ${rows.filter(r=>r.some(c=>String(c??'').trim()!=='')).length} dòng · ${rows.reduce((n,r)=>Math.max(n,r.length),0)} cột`);
     }
     if(!active)return;
@@ -5556,7 +5569,7 @@ function googleSheetUpdateModules_(){
       const sel=document.getElementById('targetCampaignSelect');
       const camp=campaigns.find(c=>c.id===sel?.value);
       if(!camp || campaignSubtype(camp)!=='ftf') return {status:'skip', message:'Chưa chọn chiến dịch FTF'};
-      return runGoogleSheetWorkbookUpdate_('ftfTargetSheetLinkBtn',null, async wb=>processFtfTargetWorkbook_(wb,camp));
+      return updateSavedFtfTarget_(camp);
     }},
     {key:'workshopTargetSheetLinkBtn', label:'Target Nội bộ - Workshop', prepare:()=>{ try{ renderTargetTable(); }catch(e){} }, run:async()=>{
       let camp=campaigns.find(c=>c.id===document.getElementById('targetCampaignSelect')?.value && c.group==='noibo' && campaignSubtype(c)==='workshop');
@@ -8885,7 +8898,7 @@ const FtfDemoModel=(()=>{
   for(const row of targets){
    const id=code(row.storeId),area=region(row.region);
    if(!id||!area)continue;
-   const trainerId=text(row.trainerId),channel=channelGroup(row.channel);
+   const trainerId=text(row.trainerId),channel=channelGroup(row.channel,row);
    let item=byId.get(id);
    if(item&&(item.region!==area||item.trainerId!==trainerId||item.channel!==channel)){conflicts.add(id);continue;}
    if(!item){item={id,region:area,regionLabel:text(row.region),trainerId,channel,names:new Set()};byId.set(id,item);}
@@ -8986,7 +8999,7 @@ function ftfDemoMetricDefs_(camp=ftfDemoCampaign_(),preview=false){
 }
 function ftfDemoSource_(camp){return {...FTF_DEMO_SOURCE_,...(ftfDemoConfig_(camp).source||{})};}
 function ftfDemoSourceKey_(source){return JSON.stringify([parseGoogleSheetId_(source.url),String(source.sheetName||'').normalize('NFC')]);}
-function ftfDemoIndex_(targets,shops=ftfShopList,assignments=shopTrainerMap){return FtfDemoModel.makeIndex(targets,shops,assignments,channelGroup);}
+function ftfDemoIndex_(targets,shops=ftfShopList,assignments=shopTrainerMap){return FtfDemoModel.makeIndex(targets,shops,assignments,(_channel,row)=>ftfTargetChannelGroup_(row));}
 function ftfDemoTargetValue_(camp,trainerId,key,channel){
  if(key==='ftfHrPassDemo')return Number(ftfDemoConfig_(camp).demoTargets?.[trainerId]?.[channel])||0;
  const rec=trainerRecord(trainerId),stored=rec[key+'Target_'+channel];
@@ -18383,148 +18396,360 @@ function renderTargetPanel(){
   populateTargetCampaignSelect();
   renderTargetTable();
 }
-/* ============ TARGET FTF (Đối tác) — import file mẫu theo Shop, tổng hợp Target theo Trainer ============ */
-let ftfTargetViewMode = 'trainer'; // dùng chung cho toggle Trainer/Khu vực của bảng Target Đối tác (FTF)
-async function processFtfTargetWorkbook_(wb, camp){
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json(ws, { defval:'' });
-
-  // Đọc ô theo tên cột CHUẨN HOÁ (bỏ dấu, bỏ khoảng trắng/ký tự đặc biệt, viết thường) — tránh lệch
-  // tên cột giữa file Excel và Google Sheet (CSV có thể thêm khoảng trắng kép, khác hoa/thường, v.v.).
-  const ftfColNorm_ = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[Đđ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const ftfCellGetter_ = (row)=>{
-    const idx={}; Object.keys(row).forEach(k=>{ const kk=ftfColNorm_(k); if(!(kk in idx)) idx[kk]=k; });
-    return (names)=>{ for(const n of names){ const kk=ftfColNorm_(n); if(kk in idx) return row[idx[kk]]; } return ''; };
+/* Shared by the Excel and Google Sheet Target FTF imports. */
+const FtfTargetModel=(()=>{
+  const text=value=>String(value??'').normalize('NFC')
+    .replace(/_x(?:000[0-9a-f]|001[0-9a-f]|007f)_/gi,'')
+    .replace(/[\u0000-\u001f\u007f\u200b-\u200d\ufeff]/g,'').trim();
+  const norm=value=>text(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[Đđ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const groups=['K.A','MWG'];
+  const group=value=>{
+    const key=norm(value);
+    return key==='ka'?'K.A':key==='mwg'?'MWG':'';
   };
-  let matched=0, unmatched=0, skippedOtherRegion=0;
-  const list = rows.map(row=>{
-    const G = ftfCellGetter_(row);
-    const area = normalizeAreaVN(G(['Khu vực','Khu Vuc','KHU VỰC']));
-    if(isTrainer() && !isRegionImportAllowed(area)){ skippedOtherRegion++; return null; }
-    const trainerName = normTrName_(G(['TRAINER','Trainer']));
-    // Ưu tiên khớp CẢ Trainer + Khu vực cùng lúc (an toàn hơn, tránh nhầm nếu lỡ có 2 Trainer trùng
-    // tên ở 2 khu vực khác nhau) — nếu không tìm thấy khớp cả 2, mới lùi về khớp riêng theo tên.
-    let tr = trainerName ? config.trainers.find(t=>normTrName_(t.name)===trainerName && normalizeAreaVN(t.region)===area) : null;
-    if(!tr && trainerName) tr = config.trainers.find(t=>normTrName_(t.name)===trainerName);
-    if(tr) matched++; else unmatched++;
-    const num = v => { const n=Number(String(v==null?'':v).toString().trim().replace(/[^0-9.-]/g,'')); return Number.isFinite(n)?n:0; };
-    return {
-      storeId: String(G(['Store ID','StoreID'])||'').trim(), storeName: String(G(['Store name','Store Name'])||'').trim(),
-      region: area, province: String(G(['Tỉnh','Tinh'])||'').trim(), channel: String(G(['Kênh','Kenh'])||'').trim(),
-      trainerId: tr?tr.id:'', trainerName: tr?tr.name:trainerName,
-      targetShop: num(G(['TARGET SHOP','Target Shop'])),
-      targetHr: num(G(['SL HR Training','SL HR Train'])),
-      targetTest: num(G(['SL HR Pass Test','SL HR PassTest'])),
-      targetKhaoSat: num(G(['SL HR Khảo Sát','SL HR Khao Sat'])),
-    };
-  }).filter(Boolean);
-
-  ftfTargetRows = list;
-  await dbSet('ftfTargetRows:'+camp.id, ftfTargetRows);
-
-  // Tổng hợp theo Trainer, TÁCH RIÊNG theo nhóm Kênh (K.A/MWG), rồi ghi thẳng vào Target của đúng
-  // tháng chiến dịch (ghi đè giá trị cũ) — làm tròn, không để số lẻ. Tổng KA+MWG lưu vào field
-  // chung (VD: ftfShopTarget) để các % hoàn thành/thẻ KPI ở nơi khác vẫn đọc đúng như trước giờ.
-  visibleTrainers().forEach(t=>{
-    const rowsOfTrainer = ftfTargetRows.filter(r=>r.trainerId===t.id);
-    const rec = trainerRecord(t.id);
-    const sumBy = (field, chanFilter)=> rowsOfTrainer.filter(r=>channelGroup(r.channel)===chanFilter).reduce((s,r)=>s+r[field],0);
-    ['Shop','Hr','BaiTest','KhaoSat'].forEach((label, idx)=>{
-      const field = ['targetShop','targetHr','targetTest','targetKhaoSat'][idx];
-      const metricKey = ['ftfShop','ftfHr','ftfBaiTest','ftfKhaoSat'][idx];
-      const ka = Math.round(sumBy(field, 'K.A'));
-      const mwg = Math.round(sumBy(field, 'MWG'));
-      rec[metricKey+'Target_KA'] = ka;
-      rec[metricKey+'Target_MWG'] = mwg;
-      rec[metricKey+'Target'] = ka + mwg;
-    });
-    // Tư vấn AI: file Target FTF không có dữ liệu cột này — giữ nguyên 0 nếu chưa từng set tay
-    if(rec.ftfTuVanAITarget_KA===undefined) rec.ftfTuVanAITarget_KA = 0;
-    if(rec.ftfTuVanAITarget_MWG===undefined) rec.ftfTuVanAITarget_MWG = 0;
-  });
-  await dbSet('records:'+currentMonth, records);
-  // QUAN TRỌNG: chờ renderTargetTable() CHẠY XONG HẲN (nó dựng lại toàn bộ khung — kể cả phần tử
-  // thông báo #ftfTargetImportMsg — bên trong renderFtfTargetSection_) rồi MỚI lấy lại đúng phần tử
-  // MỚI để ghi thông báo. Trước đây lấy #ftfTargetImportMsg ở ĐẦU hàm rồi renderTargetTable() lại âm
-  // thầm thay thế phần tử đó bằng 1 phần tử mới — khiến thông báo bị ghi vào phần tử CŨ đã bị gỡ khỏi
-  // trang, không ai nhìn thấy (trông như "không có gì xảy ra" dù dữ liệu đã cập nhật đúng).
-  await renderTargetTable();
-  renderKpiAll();
-
-  const msg = document.getElementById('ftfTargetImportMsg');
-  if(msg){
-    msg.style.display='block'; msg.style.color='var(--green-ok)';
-    msg.textContent = `Đã import ${list.length} Shop — Khớp đúng Trainer: ${matched}, Không khớp: ${unmatched}${skippedOtherRegion?`, bỏ qua ${skippedOtherRegion} Shop ngoài khu vực bạn phụ trách`:''}. Target Shop/HR/Test/Khảo sát của từng Trainer đã được cập nhật (ghi đè).`;
+  const id=value=>text(value).replace(/^'+(?=\d)/,'').replace(/^(\d+)\.0+$/,'$1');
+  const metrics=[
+    {field:'targetShop',key:'ftfShop',header:'TARGET SHOP',aliases:['SL Shop','Số shop','Shop Target']},
+    {field:'targetHr',key:'ftfHr',header:'SL HR Training',aliases:['SL HR Train','SL HR','HR Target']},
+    {field:'targetTest',key:'ftfBaiTest',header:'SL HR Pass Test',aliases:['SL Bài Test','Target Test','HR Pass Test']},
+    {field:'targetAi',key:'ftfTuVanAI',header:'SL HR Pass tư vấn AI',aliases:['SL HR Pass AI','SL HR Tư vấn AI','Tư vấn AI','Target Tư vấn AI']},
+    {field:'targetDemo',key:'ftfHrPassDemo',header:'SL HR Pass Demo',aliases:['SL HR Demo','HR Pass Demo','Target Demo','SL HR Thi đỗ Demo']},
+    {field:'targetKhaoSat',key:'ftfKhaoSat',header:'SL HR Khảo Sát',aliases:['SL Khảo sát','Target Khảo sát','SL HR Pass Khảo sát']},
+  ];
+  const info=[
+    ['storeId','Store ID','Shop ID','Mã Shop'],
+    ['storeName','Store name','Shop name','Tên Shop'],
+    ['zone','Vùng','Miền'],
+    ['region','Khu vực','KV','Area'],
+    ['province','Tỉnh','Province'],
+    ['district','Quận/huyện','District'],
+    ['channel','Kênh','Channel'],
+    ['channelGroup','LOẠI KÊNH','Nhóm Kênh','Channel Group'],
+    ['shopSize','Size shop MWG','Size shop'],
+    ['trainerName','TRAINER','Tên Trainer','Trainer Name'],
+    ['trainerId','Trainer ID','Mã Trainer'],
+  ];
+  const headers=[...info.map(([,header])=>header),...metrics.map(m=>m.header)];
+  const definitions=[...info,...metrics.map(m=>[m.field,m.header,...m.aliases])].map(
+    ([key,...labels])=>[key,labels.map(norm)]
+  );
+  function locate(rows){
+    for(let i=0;i<Math.min(15,rows.length);i++){
+      const keys=rows[i].map(norm),columns={},repeated=[];
+      for(const [field,aliases] of definitions){
+        const hits=keys.flatMap((key,column)=>aliases.includes(key)?[column]:[]);
+        if(hits.length>1)repeated.push(rows[i][hits[0]]);
+        columns[field]=hits[0]??-1;
+      }
+      const required=['storeId','storeName','region','targetShop'];
+      if(required.every(key=>columns[key]>=0)&&(columns.trainerName>=0||columns.trainerId>=0)&&(columns.channel>=0||columns.channelGroup>=0)){
+        return {row:i,columns,repeated};
+      }
+    }
+    return null;
   }
-}
-function renderFtfTargetSection_(camp){
-  const box = document.getElementById('ftfTargetSectionBox');
-  if(!box) return;
-  const canEdit = isAdmin();
-  box.innerHTML = `
-    <h3 class="kpi-section-title">Import Target FTF (Đối tác) — theo Shop</h3>
-    <div class="form-card" style="max-width:none;margin-bottom:14px;">
-      <p class="section-desc" style="margin-bottom:10px;">Import file mẫu Target FTF (cột: Store ID, Store name, Vùng, Khu vực, Tỉnh, Quận/huyện, Kênh, LOẠI KÊNH, Size shop MWG, TRAINER, TARGET SHOP, SL HR Training, SL HR Pass Test, SL HR Khảo Sát). Hệ thống tự tổng hợp theo Trainer, <strong>tách riêng K.A/MWG</strong> và ghi đè trực tiếp vào bảng Target phía trên (cột Tư vấn AI không có trong file này, mặc định 0, vẫn sửa tay được).</p>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <input type="file" id="ftfTargetImportInput" accept=".xlsx,.xls" ${canEdit?'':'disabled'}>
-        ${isAdmin()?`<button class="secondary admin-only-gsheet" id="ftfTargetSheetLinkBtn" type="button" ${canEdit?'':'disabled'}>🔗 Cập nhật từ Google Sheet</button>`:''}
-        <button class="secondary" id="downloadFtfTargetTemplateBtn" type="button">⬇ Tải file mẫu</button>
-        <button class="secondary" id="exportFtfTargetBtn" type="button">Export danh sách ra Excel</button>
-        <span class="save-msg" id="ftfTargetImportMsg" style="display:none;"></span>
-      </div>
-    </div>
-  `;
-
-  document.getElementById('ftfTargetImportInput').addEventListener('change', async (e)=>{
-    if(!isAdmin()) return;
-    const file = e.target.files[0];
-    if(!file) return;
-    const msg = document.getElementById('ftfTargetImportMsg');
-    msg.style.display='block'; msg.style.color='var(--muted)'; msg.textContent='Đang xử lý file...';
-    try{
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type:'array' });
-      await processFtfTargetWorkbook_(wb, camp);
-    }catch(err){
-      const freshMsg = document.getElementById('ftfTargetImportMsg') || msg;
-      freshMsg.style.display='block'; freshMsg.style.color='var(--red)';
-      freshMsg.textContent=formatImportFileError_(err, 'file mẫu Target FTF (Store ID, Khu vực, TRAINER, TARGET SHOP, SL HR Training...)');
+  function number(value){
+    if(typeof value!=='number'){
+      const input=text(value).replace(/\s/g,'');
+      if(!/^\d+(?:[.,]\d+)?$/.test(input))return null;
+      value=Number(input.replace(',','.'));
     }
-    e.target.value='';
-  });
-
-  attachGoogleSheetButton_('ftfTargetSheetLinkBtn','ftfTargetImportMsg', null, async (wb)=>{
-    await processFtfTargetWorkbook_(wb, camp);
-  });
-
-  document.getElementById('downloadFtfTargetTemplateBtn').addEventListener('click', ()=>{
-    const headers = ['Store ID','Store name','Vùng','Khu vực','Tỉnh','Quận/huyện','Kênh','LOẠI KÊNH','Size shop MWG','TRAINER','TARGET SHOP','SL HR Training','SL HR Pass Test','SL HR Khảo Sát'];
-    const sampleRows = [
-      ['32094','Cellphones - DP - 114 Phan Bội Châu, Đắk Lắk','MIEN TRUNG','TAY NGUYEN','Đắk Lắk','Phường Buôn Ma Thuột','CELLPHONES','K.A','','TRẦN TRUNG NGUYÊN',1,1.5,1.5,1.5],
-      ['31155','Cellphones - DP - 165 Lê Hồng Phong, Vũng Tàu','MIEN TRUNG','VUNG TAU','Bà Rịa - Vũng Tàu','Phường Tam Thắng','CELLPHONES','K.A','','NGUYỄN DUY HƯNG',1,1.5,1.5,1.5],
-    ];
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Target_FTF');
-    XLSX.writeFile(wb, 'Mau_Target_FTF.xlsx');
-  });
-
-  document.getElementById('exportFtfTargetBtn').addEventListener('click', ()=>{
-    let list = ftfTargetRows;
-    if(isTrainer() && session.region){
-      list = list.filter(r=> r.region===session.region);
+    return Number.isFinite(value)&&value>=0&&value<=Number.MAX_SAFE_INTEGER?value:null;
+  }
+  function parse(rows,trainers,classify){
+    const header=locate(rows);
+    if(!header)throw Error('Cần các cột Store ID, Store name, Khu vực, Kênh hoặc LOẠI KÊNH, TRAINER và TARGET SHOP.');
+    if(header.repeated.length)throw Error('Có cột Target trùng nghĩa: '+header.repeated.join(', ')+'.');
+    const source=rows.slice(header.row+1).map((cells,i)=>({cells,line:header.row+i+2}))
+      .filter(({cells})=>cells.some(cell=>text(cell)));
+    if(!source.length||source.length>10000)throw Error('Tab Target FTF cần từ 1 đến 10.000 dòng shop.');
+    const get=(cells,key)=>cells[header.columns[key]];
+    const declared=metrics.filter(m=>m.field==='targetShop'||source.some(({cells})=>text(get(cells,m.field))));
+    const declaredFields=new Set(declared.map(m=>m.field));
+    const missing=metrics.filter(m=>!declaredFields.has(m.field));
+    const issues=[],list=[],seen=new Set(),counts=new Map(),totals=new Map();
+    let matched=0;
+    for(const {cells,line} of source){
+      const storeId=id(get(cells,'storeId')),storeName=text(get(cells,'storeName'));
+      const area=norm(get(cells,'region'));
+      const trainerName=text(get(cells,'trainerName')),trainerId=id(get(cells,'trainerId'));
+      const issue=reason=>issues.push({line,storeId,trainerName,reason});
+      const matching=trainers.filter(t=>norm(t.region)===area&&
+        (trainerId?id(t.id)===trainerId:norm(t.name)===norm(trainerName)));
+      const trainer=matching.length===1?matching[0]:null;
+      if(!trainer||!area||(!trainerId&&!trainerName)||(trainerId&&trainerName&&norm(trainer.name)!==norm(trainerName))){
+        issue(matching.length>1?'Trainer trùng tên trong khu vực. Nhập Trainer ID.':'Chưa khớp Trainer với khu vực trên Dashboard.');
+        continue;
+      }
+      matched++;
+      if(!storeId||!storeName){issue('Thiếu Store ID hoặc tên shop.');continue;}
+      if(seen.has(storeId)){issue('Store ID trùng. Mỗi shop chỉ dùng một dòng.');continue;}
+      seen.add(storeId);
+      const channel=text(get(cells,'channel')),rawGroup=text(get(cells,'channelGroup'));
+      const stated=group(rawGroup),known=group(classify(channel)),targetGroup=stated||known;
+      if((rawGroup&&!stated)||!targetGroup||(stated&&known&&stated!==known)){
+        issue('Kênh và LOẠI KÊNH chưa thống nhất K.A/MWG.');continue;
+      }
+      const row={
+        storeId,storeName,zone:text(get(cells,'zone')),region:trainer.region,province:text(get(cells,'province')),
+        district:text(get(cells,'district')),channel:channel||targetGroup,channelGroup:targetGroup,shopSize:text(get(cells,'shopSize')),
+        trainerId:String(trainer.id),trainerName:trainer.name,
+      };
+      const key=JSON.stringify([row.trainerId,targetGroup]),amounts=totals.get(key)||{};
+      counts.set(key,(counts.get(key)||0)+1);
+      for(const metric of declared){
+        const cell=get(cells,metric.field),value=number(cell);
+        if(value===null){issue(text(cell)?metric.header+' phải là số không âm.':'Thiếu '+metric.header+'; nhập số hoặc 0.');continue;}
+        row[metric.field]=value;
+        amounts[metric.field]=(amounts[metric.field]||0)+value;
+      }
+      totals.set(key,amounts);
+      list.push(row);
     }
-    if(list.length===0){ alert('Chưa có dữ liệu Target FTF để export — import trước đã.'); return; }
-    const rows = list.map(r=>({
-      'Store ID': r.storeId, 'Store name': r.storeName, 'Khu vực': r.region, 'Tỉnh': r.province,
-      'Kênh': r.channel, 'TRAINER': r.trainerName, 'TARGET SHOP': r.targetShop,
-      'SL HR Training': r.targetHr, 'SL HR Pass Test': r.targetTest, 'SL HR Khảo Sát': r.targetKhaoSat,
+    const value=(trainerId,targetGroup,field)=>Math.round(totals.get(JSON.stringify([String(trainerId),targetGroup]))?.[field]||0);
+    const allocations=trainers.map(t=>({
+      id:String(t.id),name:t.name,region:t.region,
+      channels:Object.fromEntries(groups.map(channel=>[channel,{
+        shops:counts.get(JSON.stringify([String(t.id),channel]))||0,
+        values:Object.fromEntries(declared.map(m=>[m.field,value(t.id,channel,m.field)])),
+      }])),
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Target_FTF');
-    XLSX.writeFile(wb, `Target_FTF_${camp.month}.xlsx`);
+    return {list,issues,matched,totalRows:source.length,declared,missing,allocations};
+  }
+  function exportRows(list,classify){
+    return list.map(row=>[
+      row.storeId,row.storeName,row.zone||'MIEN TRUNG',row.region,row.province,row.district,row.channel,
+      group(row.channelGroup)||group(classify(row.channel)),row.shopSize,row.trainerName,row.trainerId,
+      ...metrics.map(metric=>row[metric.field]??''),
+    ]);
+  }
+  return {text,norm,id,group,groups,metrics,headers,locate,parse,exportRows};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=FtfTargetModel;
+
+async function ftfTargetGoogleRows_(config,name){
+  const saved=validatedGoogleSheetConfig_(config);
+  const id=parseGoogleSheetId_(saved.url),source=new URL(saved.url);
+  if(!id||!name?.trim())throw Error('Nhập link Google Sheet và đúng tên tab Target FTF.');
+  const base='https://docs.google.com/spreadsheets/d/'+id+'/';
+  const response=await fetch(base+'htmlview',{signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('Chưa xác minh được Google Sheet. Kiểm tra link và quyền xem.');
+  const html=await response.text();
+  // Google returns the first tab for some invalid sheet names. Resolve the real tab ID before fetching CSV.
+  const tabs=[];
+  const pattern=/items\.push\(\{\s*name:\s*("(?:[^"\\]|\\.)*"),\s*pageUrl:\s*("(?:[^"\\]|\\.)*")/g;
+  for(const match of html.matchAll(pattern)){
+    try{
+      // Parse only string literals, including the hex escapes Google uses in tab metadata.
+      const label=decodeFtfGoogleLiteral_(match[1]),url=new URL(decodeFtfGoogleLiteral_(match[2]));
+      const gid=url.searchParams.get('gid');
+      if(url.origin==='https://docs.google.com'&&url.pathname==='/spreadsheets/d/'+id+'/htmlview/sheet'&&/^\d{1,12}$/.test(gid||''))tabs.push({name:label,gid});
+    }catch{/* Ignore malformed metadata entries. */}
+  }
+  const expected=name.normalize('NFC');
+  const exact=tabs.filter(tab=>tab.name===expected);
+  const matches=exact.length?exact:tabs.filter(tab=>tab.name.trim()===expected.trim());
+  const fromLink=source.searchParams.get('gid')||new URLSearchParams(source.hash.slice(1)).get('gid');
+  const chosen=matches.length===1?matches[0]:matches.find(tab=>tab.gid===fromLink);
+  if(!chosen)throw Error('Không xác minh được đúng tab "'+name+'". Hãy mở tab chứa Target FTF và kiểm tra tên.');
+  return fetchGoogleSheetRows_(id,chosen.name,{allowFallback:false,gid:chosen.gid});
+}
+
+function decodeFtfGoogleLiteral_(literal){
+  const json=literal.replace(/\\(\\|x[\da-f]{2}|v|')/gi,(match,escaped)=>{
+    if(escaped[0].toLowerCase()==='x')return '\\u00'+escaped.slice(1);
+    if(escaped==='v')return '\\u000b';
+    if(escaped==="'")return "'";
+    return match;
   });
+  return JSON.parse(json).normalize('NFC');
+}
+
+const FTF_TARGET_TEMPLATE_B64_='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';
+/* ============ TARGET FTF (Đối tác) ============ */
+let ftfTargetViewMode = 'trainer';
+function ftfTargetChannelGroup_(row){
+  return FtfTargetModel.group(row.channelGroup)||channelGroup(row.channel);
+}
+function ftfTargetCurrent_(camp,owner){
+  return isAdmin()&&!monthLocked&&owner===ftfDemoOwner_()&&camp.month===currentMonth&&
+    String(camp.id)===document.getElementById('targetCampaignSelect')?.value;
+}
+const ftfTargetTrainerKey_=trainers=>JSON.stringify(trainers.map(t=>[String(t.id),t.name,t.region]));
+function readFtfTargetWorkbook_(wb){
+  const read=name=>XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true,blankrows:true});
+  const preferred=wb.SheetNames.find(name=>name.trim().toLowerCase()==='target_ftf');
+  if(preferred)return read(preferred);
+  const matches=wb.SheetNames.map(read).filter(rows=>FtfTargetModel.locate(rows));
+  if(matches.length!==1)throw Error('Cần một tab dữ liệu Target FTF. Đặt tên tab Target_FTF nếu file có nhiều tab.');
+  return matches[0];
+}
+
+function prepareFtfTarget_(wb){
+  const plan=FtfTargetModel.parse(readFtfTargetWorkbook_(wb),config.trainers,channelGroup);
+  return {...plan,trainerKey:ftfTargetTrainerKey_(config.trainers)};
+}
+
+async function applyFtfTarget_(camp,plan,owner){
+  if(!ftfTargetCurrent_(camp,owner)||camp.targetLocked)throw Error('Chọn chiến dịch FTF và mở Sửa Target trước khi nhập.');
+  if(plan.issues.length)throw Error('Dòng '+plan.issues[0].line+': '+plan.issues[0].reason);
+  const finish=ftfDemoOperation_(camp);
+  if(!finish)throw Error('Đang xử lý một thao tác FTF khác.');
+  const rowKey='ftfTargetRows:'+camp.id,recordKey='records:'+camp.month;
+  try{
+    ftfDemoCaptureTarget_();
+    const fresh=await ftfDemoFresh_(camp,[rowKey,recordKey,'config']);
+    if(!ftfTargetCurrent_(camp,owner)||fresh.camp.targetLocked)throw Error('Chiến dịch hoặc trạng thái Target đã thay đổi. Hãy đối chiếu lại.');
+    if(!Array.isArray(fresh.values.config?.trainers)||plan.trainerKey!==ftfTargetTrainerKey_(fresh.values.config.trainers)){
+      throw Error('Danh sách Trainer đã thay đổi. Hãy tải lại Dashboard trước khi nhập.');
+    }
+    const priorRows=new Map((fresh.values[rowKey]||[]).map(row=>[FtfTargetModel.id(row.storeId),row]));
+    const nextRows=plan.list.map(row=>{
+      const old=priorRows.get(row.storeId),next={...row};
+      if(old?.trainerId===row.trainerId&&ftfTargetChannelGroup_(old)===row.channelGroup){
+        for(const metric of plan.missing)if(old[metric.field]!==undefined)next[metric.field]=old[metric.field];
+      }
+      return next;
+    });
+    const nextRecords=structuredClone(fresh.values[recordKey]||{});
+    const demo=plan.declared.some(metric=>metric.field==='targetDemo');
+    const configNext=structuredClone(ftfDemoConfig_(fresh.camp));
+    if(demo){
+      configNext.ownerCampaignId=camp.id;
+      configNext.demoTargets=configNext.demoTargets||{};
+    }
+    for(const tr of plan.allocations){
+      const rec=nextRecords[tr.id]??={};
+      for(const metric of plan.declared){
+        const ka=tr.channels['K.A'].values[metric.field],mwg=tr.channels.MWG.values[metric.field];
+        if(metric.field==='targetDemo')configNext.demoTargets[tr.id]={KA:ka,MWG:mwg};
+        else{
+          rec[metric.key+'Target_KA']=ka;
+          rec[metric.key+'Target_MWG']=mwg;
+          rec[metric.key+'Target']=ka+mwg;
+        }
+      }
+    }
+    const nextCampaigns=demo?fresh.list.map(c=>c.id===camp.id?{...c,ftfConfig:configNext}:c):fresh.list;
+    await saveCampaignData_([[rowKey,nextRows],[recordKey,nextRecords],...(demo?[['campaigns',nextCampaigns]]:[])]);
+    if(!ftfTargetCurrent_(camp,owner))return;
+    campaigns=nextCampaigns;records=nextRecords;ftfTargetRows=nextRows;
+    // The map used in the FTF detail view must refresh even if the shop count is unchanged.
+    ftfTargetByStoreIdMap_=null;
+    const draft=ftfDemoTargetDrafts_.get(camp.id);
+    if(draft)for(const key of Object.keys(draft))if(plan.declared.some(metric=>key.split('|')[1]===metric.key))delete draft[key];
+    if(!ftfDemoSettingDrafts_.get(camp.id)?.editing)ftfDemoSettingDrafts_.delete(camp.id);
+    await renderTargetTable();renderKpiAll();
+    const labels=plan.declared.map(metric=>metric.header);
+    ftfDemoMessage_('Đã lưu '+nextRows.length+' shop theo Trainer và K.A/MWG. Đã nhập '+labels.join(', ')+'.',false,document.getElementById('ftfTargetImportMsg'));
+  }finally{finish();}
+}
+
+function ftfTargetWorkbookFromRows_(rows,name){
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),name);
+  return wb;
+}
+
+async function updateSavedFtfTarget_(camp){
+  const owner=ftfDemoOwner_();
+  if(!ftfTargetCurrent_(camp,owner)||camp.targetLocked)return {status:'skip',message:'Chọn chiến dịch FTF đang mở Target'};
+  const saved=await loadSavedGoogleSheetConfig_('ftfTargetSheetLinkBtn');
+  if(!saved)return {status:'skip',message:'Chưa cấu hình Google Sheet'};
+  if(saved.sheetNames.length!==1)throw Error('Cần lưu đúng một tên tab Target FTF.');
+  const name=saved.sheetNames[0];
+  const rows=await ftfTargetGoogleRows_(saved,name);
+  const plan=prepareFtfTarget_(ftfTargetWorkbookFromRows_(rows,'Target_FTF'));
+  await applyFtfTarget_(camp,plan,owner);
+  return {status:'ok',message:'Đã cập nhật · '+name};
+}
+
+function renderFtfTargetImportPreview_(box,camp,plan,owner){
+  const fmt=value=>Number(value).toLocaleString('vi-VN');
+  const metrics=plan.declared;
+  const name=metric=>FTF_DEMO_METRICS_.find(m=>m.key===metric.key)?.label||metric.header;
+  const visible=new Set(ftfDemoMetricDefs_(camp,true).map(metric=>metric.key));
+  const hidden=metrics.filter(metric=>!visible.has(metric.key));
+  const sum=(field,group)=>plan.allocations.reduce((n,t)=>n+t.channels[group].values[field],0);
+  box.innerHTML=`<p><strong>${plan.totalRows} dòng shop · Khớp Trainer ${plan.matched}/${plan.totalRows}</strong></p>
+    ${plan.issues.length?`<p role="alert" class="ftf-target-audit-error">${plan.issues.length} ô hoặc dòng cần sửa trước khi lưu. Số dưới đây tạm tính từ các ô đã có dữ liệu.</p><ul class="ftf-target-audit-issues">${plan.issues.slice(0,30).map(issue=>`<li>Dòng ${issue.line}${issue.storeId?' · Shop '+escapeHtml(issue.storeId):''}${issue.trainerName?' · '+escapeHtml(issue.trainerName):''} · ${escapeHtml(issue.reason)}</li>`).join('')}${plan.issues.length>30?`<li>Còn ${plan.issues.length-30} lỗi khác.</li>`:''}</ul>`:''}
+    ${plan.missing.length?`<p class="section-desc">Chưa có số liệu trong file: ${escapeHtml(plan.missing.map(name).join(', '))}. Khi lưu các cột có số, hệ thống giữ Target đã có ở các cột này.</p>`:''}
+    ${hidden.length?`<p class="section-desc">${escapeHtml(hidden.map(name).join(', '))} đang ẩn trong bảng Target. Anh có thể bật trong <strong>Cột hiển thị và HR Pass Demo</strong>.</p>`:''}
+    <dl class="ftf-target-audit-totals">${metrics.map(m=>`<div><dt>${escapeHtml(name(m))}</dt><dd>K.A ${fmt(sum(m.field,'K.A'))} · MWG ${fmt(sum(m.field,'MWG'))}</dd></div>`).join('')}</dl>
+    <details><summary>Đối soát Target theo Trainer</summary><ul class="ftf-target-audit-trainers">${plan.allocations.filter(t=>Object.values(t.channels).some(group=>group.shops)).map(t=>`<li><strong>${escapeHtml(t.name)} · ${escapeHtml(t.region)}</strong>${FtfTargetModel.groups.map(group=>`<small>${group} · ${metrics.map(m=>escapeHtml(name(m))+' '+fmt(t.channels[group].values[m.field])).join(' · ')}</small>`).join('')}</li>`).join('')}</ul></details>
+    ${plan.issues.length?'':`<p class="section-desc">Áp dụng sẽ thay danh sách shop và cập nhật các chỉ tiêu có số cho chiến dịch đang chọn.</p><button type="button" class="primary" data-ftf-target-apply>Áp dụng Target FTF</button>`}`;
+  const button=box.querySelector('[data-ftf-target-apply]');
+  if(button)button.onclick=async()=>{
+    if(button.disabled)return;
+    button.disabled=true;
+    const msg=document.getElementById('ftfTargetImportMsg');
+    ftfDemoMessage_('Đang lưu Target FTF…',false,msg);
+    try{await applyFtfTarget_(camp,plan,owner);}
+    catch(error){if(ftfTargetCurrent_(camp,owner))ftfDemoMessage_(error.message,true,msg);}
+    finally{if(button.isConnected)button.disabled=false;}
+  };
+}
+
+function renderFtfTargetSection_(camp){
+  const box=document.getElementById('ftfTargetSectionBox');if(!box)return;
+  const owner=ftfDemoOwner_(),canEdit=isAdmin()&&!camp.targetLocked&&!monthLocked;
+  box.innerHTML=`<h3 class="kpi-section-title">Import Target FTF theo shop</h3>
+    <div class="form-card" style="max-width:none;margin-bottom:14px;">
+      <p class="section-desc">Dùng mẫu Target_FTF cho Excel hoặc Google Sheet. Đối soát đủ Shop, HR Training, Pass Test, Tư vấn AI, HR Pass Demo và Khảo sát theo Trainer, tách K.A/MWG.</p>
+      <div class="ftf-target-import-tools">
+        <input type="file" id="ftfTargetImportInput" aria-label="Chọn file Target FTF" accept=".xlsx,.xls" ${canEdit?'':'disabled'}>
+        ${isAdmin()?`<button class="secondary admin-only-gsheet" id="ftfTargetSheetLinkBtn" type="button" ${canEdit?'':'disabled'}>↗ Đọc từ Google Sheet</button>`:''}
+        <button class="secondary" id="downloadFtfTargetTemplateBtn" type="button">Tải mẫu FTF đầy đủ</button>
+        <button class="secondary" id="exportFtfTargetBtn" type="button">Xuất danh sách Excel</button>
+      </div>
+      <p class="save-msg" id="ftfTargetImportMsg" role="status" style="display:none;"></p>
+      <div id="ftfTargetImportPreview"></div>
+    </div>`;
+  const input=box.querySelector('#ftfTargetImportInput'),sheetBtn=box.querySelector('#ftfTargetSheetLinkBtn');
+  const msg=box.querySelector('#ftfTargetImportMsg'),preview=box.querySelector('#ftfTargetImportPreview');
+  let busy=false;
+  const read=async load=>{
+    if(busy||!canEdit||!ftfTargetCurrent_(camp,owner)||ftfDemoOperations_.size)return;
+    busy=true;input.disabled=true;if(sheetBtn)sheetBtn.disabled=true;preview.replaceChildren();
+    ftfDemoMessage_('Đang đọc và đối soát Target…',false,msg);
+    try{
+      const wb=await load();
+      if(!wb){msg.style.display='none';return;}
+      if(!preview.isConnected||!ftfTargetCurrent_(camp,owner))return;
+      renderFtfTargetImportPreview_(preview,camp,prepareFtfTarget_(wb),owner);msg.style.display='none';
+    }catch(error){
+      if(preview.isConnected&&ftfTargetCurrent_(camp,owner))ftfDemoMessage_(error.message||'Chưa đọc được file Target FTF.',true,msg);
+    }finally{
+      busy=false;input.value='';input.disabled=!canEdit;if(sheetBtn)sheetBtn.disabled=!canEdit;
+    }
+  };
+  input.addEventListener('change',()=>{
+    const file=input.files[0];
+    if(file)void read(async()=>XLSX.read(await file.arrayBuffer(),{type:'array'}));
+  });
+  if(sheetBtn)sheetBtn.onclick=()=>read(async()=>{
+    const source=await promptGoogleSheetLink_('Dán link Google Sheet và nhập đúng tên tab Target FTF.', ['Target_FTF'],'ftfTargetSheetLinkBtn',{
+      exactTab:true,sameContext:()=>ftfTargetCurrent_(camp,owner),
+      validate:cfg=>{if(cfg.sheetNames.length!==1||!cfg.sheetNames[0]?.trim())throw Error('Nhập đúng một tên tab Target FTF.');},
+      loadRows:ftfTargetGoogleRows_,
+    });
+    if(!source)return null;
+    return ftfTargetWorkbookFromRows_(await ftfTargetGoogleRows_(source,source.sheetNames[0]),'Target_FTF');
+  });
+
+  box.querySelector('#downloadFtfTargetTemplateBtn').onclick=()=>{
+    const bytes=Uint8Array.from(atob(FTF_TARGET_TEMPLATE_B64_),char=>char.charCodeAt(0));
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const link=document.createElement('a');link.href=url;link.download='Mau_Target_FTF_Day_Du.xlsx';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  box.querySelector('#exportFtfTargetBtn').onclick=()=>{
+    const list=isTrainer()?ftfTargetRows.filter(row=>FtfTargetModel.norm(row.region)===FtfTargetModel.norm(session.region)):ftfTargetRows;
+    if(!list.length){ftfDemoMessage_('Chưa có danh sách Target FTF để xuất.',true,msg);return;}
+    const rows=[FtfTargetModel.headers,...FtfTargetModel.exportRows(list,channelGroup)];
+    XLSX.writeFile(ftfTargetWorkbookFromRows_(rows,'Target_FTF'),`Target_FTF_${camp.month}.xlsx`);
+  };
 }
 
 /* ============ TARGET WORKSHOP (Nội bộ) — import lịch lớp và tổng hợp Target theo Trainer ============
@@ -19181,9 +19406,10 @@ function renderWorkshopActualImportBox_(){
 function sumFtfTargetsByChannel_(rows){
   const groups = { 'K.A': {shop:0,hr:0,test:0,khaoSat:0}, 'MWG': {shop:0,hr:0,test:0,khaoSat:0} };
   rows.forEach(r=>{
-    const g = channelGroup(r.channel);
-    if(g!=='K.A' && g!=='MWG') return; // bỏ qua IND — bảng này chỉ tách K.A/MWG theo yêu cầu
-    groups[g].shop += r.targetShop; groups[g].hr += r.targetHr; groups[g].test += r.targetTest; groups[g].khaoSat += r.targetKhaoSat;
+    const g=ftfTargetChannelGroup_(r);
+    if(!Object.hasOwn(groups,g))return;
+    groups[g].shop+=Number(r.targetShop)||0; groups[g].hr+=Number(r.targetHr)||0;
+    groups[g].test+=Number(r.targetTest)||0; groups[g].khaoSat+=Number(r.targetKhaoSat)||0;
   });
   return groups;
 }
