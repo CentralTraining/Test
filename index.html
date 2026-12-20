@@ -3618,9 +3618,30 @@ nav.tabs .nav-ic svg{display:block;width:100%;height:100%;flex-shrink:0;}
     </div>
     <div id="kpiCampaignContext" class="campaign-context"></div>
     <div class="subnav kpi-primary-nav" role="group" aria-label="Chọn nhóm KPI">
+      <button type="button" data-kpi="trainer" aria-pressed="false" hidden>Trainer</button>
       <button type="button" data-kpi="noibo" class="active" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5h14v16M9 9h2m2 0h2M9 13h2m2 0h2M10 21v-4h4v4"/></svg><span>Nội bộ</span></button>
       <button type="button" data-kpi="doitac" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 5-3 4 2 4-2 5 3-3 10-5 3-5-3-3-7m3-4 4 3 4-3m-8 6 6 4m-9-7 5 4"/></svg><span>Đối tác</span></button>
       <button type="button" data-kpi="truyenthong" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 17-5v14L3 14v-4Zm4 5 2 5h4l-2-4M20 9h2m-2 6h2"/></svg><span>Truyền thông</span></button>
+    </div>
+    <div id="kpi-trainer" class="panel tkpi-panel" aria-label="Tiến độ KPI theo Trainer">
+      <div class="tkpi-tools">
+        <select id="trainerKpiSelect" aria-label="Chọn Trainer xem tiến độ"></select>
+        <button type="button" class="secondary" data-trainer-kpi-reload>Làm mới</button>
+        <button type="button" class="secondary" data-trainer-kpi-fit disabled>Vừa màn hình</button>
+      </div>
+      <div class="tkpi-caption">
+        <span>Thực tế / Target · % tiến độ · KV = khu vực</span>
+        <button type="button" class="secondary" id="trainerKpiAuthorize" hidden>Xác thực Target</button>
+      </div>
+      <p class="tkpi-status" id="trainerKpiStatus" role="status"></p>
+      <div class="tkpi-groups" id="trainerKpiRows"></div>
+      <dialog id="trainerKpiFit" class="tkpi-fit" aria-labelledby="trainerKpiFitTitle">
+        <header>
+          <div><h3 id="trainerKpiFitTitle"></h3><small>Thực tế / Target · % tiến độ · KV = khu vực</small></div>
+          <form method="dialog"><button class="secondary" type="submit">Đóng</button></form>
+        </header>
+        <div class="tkpi-fit-frame"><div class="tkpi-groups" id="trainerKpiFitRows"></div></div>
+      </dialog>
     </div>
     <div id="kpi-noibo" class="panel active"></div>
     <div id="kpi-doitac" class="panel"></div>
@@ -9543,8 +9564,7 @@ function ftfDemoShopMetricCells_(shop){
   :values[m.key]()).join('');
 }
 
-function ftfChannelStats_(shops, trainerIds){
-  const camp=ftfDemoCampaign_();
+function ftfChannelStats_(shops, trainerIds,{camp=ftfDemoCampaign_(),sourceRecords=null,sourceShops=ftfShopList}={}){
   const metrics=[...FTF_DEMO_METRICS_.map(m=>m.key),FTF_EXTRA_TEST_KEY_];
   const out = {};
   metrics.forEach(mk=>{ out[mk] = { 'K.A':{a:0,t:0}, 'MWG':{a:0,t:0} }; });
@@ -9561,11 +9581,11 @@ function ftfChannelStats_(shops, trainerIds){
   // Target: LẤY ĐÚNG số Target đã set ở Cài đặt ▸ Target (rec.<metric>Target_KA/MWG) cho từng Trainer
   // trong phạm vi — không tự tính lại từ Danh sách SHOP FTF (tránh sai khi Target đã chỉnh tay/khác nguồn).
   (trainerIds||[]).forEach(tid=>{
-    const rec = trainerRecord(tid);
+    const rec=sourceRecords?(sourceRecords[tid]||{}):trainerRecord(tid);
     metrics.forEach(mk=>{
       const scoped=mk==='ftfHrPassDemo'||mk===FTF_EXTRA_TEST_KEY_;
-      const ka=scoped?ftfDemoTargetValue_(camp,tid,mk,'KA'):(rec[mk+'Target_KA']!==undefined?rec[mk+'Target_KA']:ftfTargetFallbackFromShopList_(tid,mk,'K.A'));
-      const mwg=scoped?ftfDemoTargetValue_(camp,tid,mk,'MWG'):(rec[mk+'Target_MWG']!==undefined?rec[mk+'Target_MWG']:ftfTargetFallbackFromShopList_(tid,mk,'MWG'));
+      const ka=scoped?ftfDemoTargetValue_(camp,tid,mk,'KA'):(rec[mk+'Target_KA']!==undefined?rec[mk+'Target_KA']:ftfTargetFallbackFromShopList_(tid,mk,'K.A',sourceShops));
+      const mwg=scoped?ftfDemoTargetValue_(camp,tid,mk,'MWG'):(rec[mk+'Target_MWG']!==undefined?rec[mk+'Target_MWG']:ftfTargetFallbackFromShopList_(tid,mk,'MWG',sourceShops));
       out[mk]['K.A'].t += Math.round(ka)||0;
       out[mk]['MWG'].t += Math.round(mwg)||0;
     });
@@ -9576,7 +9596,7 @@ function ftfChannelStats_(shops, trainerIds){
   out.ftfKhaoSat['MWG'].t = out.ftfHr['MWG'].a;
   const extraCounts=ftfExtraTestChannelCounts_(camp,trainerIds);
   for(const channel of ['K.A','MWG']){
-    out.ftfHrPassDemo[channel].a=ftfDemoCountFor_(trainerIds,channel);
+    out.ftfHrPassDemo[channel].a=ftfDemoCountFor_(trainerIds,channel,camp);
     out[FTF_EXTRA_TEST_KEY_][channel].a=extraCounts[channel];
   }
   return out;
@@ -16753,7 +16773,7 @@ function renderBulletChart(canvasId, labels, values){
     plugins:[targetLinePlugin]
   });
 }
-function renderKpiAll(){ renderKpiCampaignContext(); KPI_CATS.forEach(c=>renderKpiCategory(c.key)); [200,600,1200].forEach(ms=>setTimeout(()=>{ try{ initOtrSaveButtons_(); }catch(e){} },ms)); }
+function renderKpiAll(){ renderKpiCampaignContext(); KPI_CATS.forEach(c=>renderKpiCategory(c.key)); TrainerKpiOverview.refresh(); [200,600,1200].forEach(ms=>setTimeout(()=>{ try{ initOtrSaveButtons_(); }catch(e){} },ms)); }
 
 /* ============ CÀI ĐẶT ============ */
 let editingRegionOldName = null;
@@ -19807,8 +19827,8 @@ function monthsAgoFromToday(monthStr){
 /* Dự phòng: nếu chưa import file Target FTF riêng (rec.<metric>Target_KA/MWG chưa từng set), lấy tạm
    Target theo Kênh từ dữ liệu "Danh sách SHOP FTF" (ftfShopList) đã import trước đó ở mục Đối tác —
    để bảng Target vẫn hiển thị đúng số liệu đang có, không bị 0/0 gây hiểu nhầm là "chưa có Target". */
-function ftfTargetFallbackFromShopList_(trainerId, metricKey, chanGroup){
-  const shops = ftfShopList.filter(s=>s.trainerId===trainerId && channelGroup(s.channel)===chanGroup);
+function ftfTargetFallbackFromShopList_(trainerId, metricKey, chanGroup, sourceShops=ftfShopList){
+  const shops = sourceShops.filter(s=>s.trainerId===trainerId && channelGroup(s.channel)===chanGroup);
   if(metricKey==='ftfShop') return shops.length;
   if(metricKey==='ftfHr') return shops.reduce((s,x)=>s+(Number(x.hrTarget)||0),0);
   if(metricKey==='ftfBaiTest') return shops.reduce((s,x)=>s+(Number(x.testTotal)||0),0);
@@ -20635,6 +20655,7 @@ document.querySelectorAll('[data-kpi]').forEach(btn=>{
     group.querySelectorAll(':scope > .kpi-primary-nav [data-kpi]').forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
     group.querySelectorAll(':scope > .panel').forEach(p=>p.classList.remove('active'));
     document.getElementById('kpi-'+btn.dataset.kpi).classList.add('active');
+    if(btn.dataset.kpi==='trainer')TrainerKpiOverview.render();
     updateOlieQrWidgetVisibility_();
   });
 });
@@ -21303,8 +21324,258 @@ const HomeCampaignDetail=(()=>{
   dialog.addEventListener('close',()=>{state.request++;if(state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null;});
   document.getElementById('homeCampaignDetailTrainer').addEventListener('change',load);
  });
- return Object.freeze({open,close,progress,summary,timeline,aggregate,reset});
+ return Object.freeze({open,close,progress,summary,timeline,aggregate,reset,keys});
 })();
+
+const TrainerKpiOverview=(()=>{
+  const panel=document.getElementById('kpi-trainer');
+  const selector=document.getElementById('trainerKpiSelect');
+  const output=document.getElementById('trainerKpiRows');
+  const status=document.getElementById('trainerKpiStatus');
+  const authButton=document.getElementById('trainerKpiAuthorize');
+  const fitButton=panel.querySelector('[data-trainer-kpi-fit]');
+  const fit=document.getElementById('trainerKpiFit');
+  const fitRows=document.getElementById('trainerKpiFitRows');
+  const nav=document.querySelector('#tab-kpi [data-kpi=trainer]');
+  const format=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
+  const state={owner:'',request:0,trainerId:'',bundle:null,pending:null,serial:0};
+  const owner=()=>JSON.stringify([session?.userId,session?.role,session?.trainerId,session?.region]);
+  const allowed=()=>isAdmin()||isTrainer();
+  const selected=()=>currentTabId_()==='kpi'&&panel.classList.contains('active');
+  const visible=()=>allowed()&&selected();
+  const number=value=>['string','number'].includes(typeof value)&&String(value).trim()!==''&&Number.isFinite(Number(value))&&Number(value)>=0?Number(value):null;
+  const metric=(label,actual,target=null,scope='',countOnly=false)=>({label,actual:number(actual),target:number(target),scope,countOnly});
+  const asList=value=>Array.isArray(value)?value:null;
+  const asMap=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:null;
+  const sameRegion=(left,right)=>!!left&&!!right&&normalizeRegionLoose_(left)===normalizeRegionLoose_(right);
+  const scopes=()=>isTrainer()?config.trainers.filter(t=>t.id===session.trainerId):visibleTrainers();
+  const signature=()=>JSON.stringify([owner(),currentMonth,campaigns.filter(c=>c.month===currentMonth).map(c=>[c.id,c.group,c.subtype])]);
+  const sharedMonthly=camp=>camp.group==='doitac'&&campaignSubtype(camp)==='ftf'||camp.group==='noibo'&&campaignSubtype(camp)==='pgsdev';
+
+  function dataKeys(camp){
+    const sub=campaignSubtype(camp),keys=HomeCampaignDetail.keys(camp);
+    if(camp.group==='noibo'&&sub==='pgsmaster')keys.push(pgsmKey_(camp),'pgs:'+camp.month);
+    if(camp.group==='noibo'&&['cvtv','pgs3sao'].includes(sub)){
+      keys.push('courseRegistrations:'+camp.id,'courseScores:'+camp.id,'pgs:'+camp.month,'onoffRoster');
+    }
+    if(isFrequencyNoiboCampaign_(camp)){
+      const kind=sub==='testonline'?'test':'ai';
+      keys.push('saleRoster',SALE_FREQ_KINDS_[kind].key+camp.id);
+    }
+    return keys;
+  }
+  function authorizedTarget(){
+    let auth;
+    try{auth=JSON.parse(sessionStorage.getItem('workshop_private_session')||'null');}catch{}
+    return !!(auth?.token&&auth.userId===session?.userId&&auth.expires>Date.now()+30000);
+  }
+  async function readBundle(key,month,ticket){
+    const list=campaigns.filter(c=>c.month===month&&KPI_CATS.some(g=>g.key===c.group));
+    if(!list.length)return {key,list,values:{},frequency:{},ftfReady:false};
+    const keys=[...new Set(list.flatMap(dataKeys))];
+    const values=await dbGetMulti(keys);
+    if(ticket!==state.serial||key!==signature())return null;
+    if(!keys.every(k=>Object.hasOwn(values||{},k))||!Array.isArray(values.campaigns))throw Error('Chưa đọc được số liệu KPI. Anh bấm Làm mới để thử lại.');
+    const live=new Map(values.campaigns.filter(c=>c.month===month).map(c=>[c.id,c]));
+    if(list.some(c=>!live.has(c.id)||live.get(c.id).group!==c.group||campaignSubtype(live.get(c.id))!==campaignSubtype(c)))throw Error('Chiến dịch đã thay đổi. Hãy tải lại Dashboard.');
+    const fresh=list.map(c=>live.get(c.id));
+    const ftf=fresh.find(c=>c.group==='doitac'&&campaignSubtype(c)==='ftf');
+    const frequency={frequencyReady:true,frequencyFailure:''};
+    const hasFrequency=fresh.some(isFrequencyNoiboCampaign_);
+    const needsAuth=hasFrequency&&!authorizedTarget();
+    if(needsAuth)frequency.frequencyFailure='Xác thực để xem Target Test Online và Tư vấn AI.';
+    const [ftfReady]=await Promise.all([
+      ftf?loadFtfDemoState_(ftf).then(Boolean,()=>false):false,
+      hasFrequency&&!needsAuth?loadFrequencyTargetScopes_(month,true).catch(()=>{frequency.frequencyFailure='Chưa đọc được phạm vi Target. Hãy làm mới hoặc xác thực lại.';}):null,
+    ]);
+    if(ticket!==state.serial||key!==signature())return null;
+    return {key,list:fresh,values,frequency,ftfReady,needsAuth:hasFrequency&&!!frequency.frequencyFailure};
+  }
+  async function bundle(force){
+    const key=signature();
+    if(!force&&state.bundle?.key===key&&Date.now()-state.bundle.loadedAt<30000)return state.bundle;
+    if(!force&&state.pending?.key===key)return state.pending.promise;
+    const ticket=++state.serial,pending={key};
+    pending.promise=readBundle(key,currentMonth,ticket).then(data=>{
+      if(data&&state.pending===pending)state.bundle={...data,loadedAt:Date.now()};
+      return data;
+    }).finally(()=>{if(state.pending===pending)state.pending=null;});
+    state.pending=pending;
+    return pending.promise;
+  }
+
+  function ftfMetrics(camp,trainer,data){
+    const saved=asList(data.values['ftfShopList:'+camp.month]);
+    const records=asMap(data.values['records:'+camp.month])||{};
+    const shopRows=(saved||[]).filter(s=>s.trainerId===trainer.id);
+    const totals=ftfChannelStats_(shopRows,[trainer.id],{camp,sourceRecords:records,sourceShops:saved||[]});
+    const labels={ftfShop:'Shop',ftfHr:'Học viên',ftfBaiTest:'Pass Test',ftfHrPassDemo:'Pass Demo',ftfKhaoSat:'Khảo sát'};
+    return ftfDemoMetricDefs_(camp).map(item=>({
+      label:labels[item.key]||item.label,
+      channels:['K.A','MWG'].map(channel=>{
+        const {a,t}=totals[item.key][channel],separate=[FTF_EXTRA_TEST_KEY_,'ftfHrPassDemo'].includes(item.key);
+        if(separate&&!data.ftfReady)return {channel,...metric(item.label,null)};
+        return {channel,...metric(item.label,separate?a:(saved?a:null),item.key==='ftfKhaoSat'&&!saved?null:t)};
+      }),
+    }));
+  }
+  function masterMetrics(camp,trainer,values){
+    const raw=asMap(values[pgsmKey_(camp)]);
+    const labels=[...PGSM_STAGES_.map(stage=>stage.id.toUpperCase()),'Đạt Master'];
+    if(!raw?.locked||!asList(values['pgs:'+camp.month]))return labels.map(label=>metric(label,null));
+    const data=pgsmInit_(structuredClone(raw));
+    const removed=new Set(data.manualRemove.map(code=>pgsmCode_({code})));
+    // Review history adds display notes and pending requests. Official membership is saved on the campaign.
+    const own=pgsmProgressRows_(data,[]).filter(r=>r.trainerId===trainer.id&&pgsmProgressCountsInTarget_(r,removed));
+    const states=own.map(r=>PGSM_STAGES_.map(stage=>pgsmStageStatus_(r.code,stage.id,data.systemMeta,null,data.thresholds)));
+    const counts=PGSM_STAGES_.map((_,index)=>states.some(s=>s[index].known)||!own.length?states.filter(s=>s[index].done).length:null);
+    counts.push(counts.some(value=>value!==null)?states.filter(s=>s.every(stage=>stage.done)).length:null);
+    return labels.map((label,i)=>metric(label,counts[i],own.length));
+  }
+  function courseMetrics(camp,trainer,values){
+    const registrations=asMap(values['courseRegistrations:'+camp.id]);
+    const scores=asMap(values['courseScores:'+camp.id]);
+    const people=asList(values['pgs:'+camp.month]);
+    const onboard=asList(values.onoffRoster);
+    if(!registrations||!people||!onboard)return [metric('Đăng ký',null,null,'',true),metric('Đã chấm',null),metric('Xuất sắc',null)];
+    const roster=courseClassExportIndex_(onboard.map(p=>[p.code,p]));
+    const current=courseClassExportIndex_(people.filter(p=>p.brand==='OPPO').map(p=>[p.code,p]));
+    const joined=[...courseClassExportIndex_(Object.entries(registrations))].filter(([code,row])=>row?.status==='Tham gia'&&(current.get(code)||roster.get(code))?.trainerId===trainer.id);
+    const points=courseClassExportIndex_(Object.entries(scores||{}));
+    const graded=joined.map(([code])=>points.get(code)).filter(row=>number(row?.total)!==null);
+    return [metric('Đăng ký',joined.length,null,'',true),metric('Đã chấm',scores?graded.length:null,joined.length),
+      metric('Xuất sắc',scores?graded.filter(row=>row.excellent===true).length:null,scores?graded.length:null)];
+  }
+  function saleMetric(camp,trainer,values){
+    const kind=campaignSubtype(camp)==='testonline'?'test':'ai';
+    const roster=asList(values.saleRoster?.list),people=asList(values['pgs:'+camp.month]);
+    if(!roster||kind==='test'&&!people)return null;
+    const sales=(kind==='test'?testOnlineSaleRoster_(roster,people):roster).filter(s=>sameRegion(s.region,trainer.region));
+    if(!sales.length)return null;
+    const saved=asMap(values[SALE_FREQ_KINDS_[kind].key+camp.id]?.counts),x=saleFrequencyX_(camp,kind);
+    return metric('Sale đạt',saved&&x!==null?sales.filter(s=>(number(saved[s.key])||0)>=x).length:null,sales.length,'KV');
+  }
+  function partnerMetrics(camp,trainer,values){
+    const inRegion=map=>Object.entries(asMap(map)||{}).find(([region])=>sameRegion(region,trainer.region))?.[1];
+    const target=inRegion(values['partnerTrainingTargets:'+camp.id]),actual=inRegion(values['partnerTrainingActuals:'+camp.id]);
+    const attendees=asList(values['wsDoitacParticipants:'+camp.id]),students=number(actual?.students);
+    const survey=attendees?attendees.filter(p=>sameRegion(p['Khu vực']||p['Khu Vực'],trainer.region)&&wsDoitacSurveyDone_(p['Khảo sát']||p['Khao sat'])).length:null;
+    return [metric('Buổi',actual?.sessions,target?.sessions),metric('Học viên',students,target?.students),
+      metric('Khảo sát',survey,students===null?null:Math.round(students*.8)),metric('Điểm KS TB',actual?.surveyAvg,camp.partnerSurveyTargetX)];
+  }
+  async function reports(data,trainer){
+    const output=[],monthly=new Set();
+    for(const camp of data.list){
+      const sub=campaignSubtype(camp),key=camp.group+'|'+sub;
+      const shared=sharedMonthly(camp);
+      const copies=shared?data.list.filter(c=>c.group===camp.group&&campaignSubtype(c)===sub):[camp];
+      if(monthly.has(key))continue;
+      if(shared)monthly.add(key);
+      const report={id:camp.id,group:camp.group,sub,name:copies.map(c=>c.name).join(' · '),
+        scope:copies.length>1?'Theo tháng':camp.group==='doitac'&&['workshop','hub'].includes(sub)?'Khu vực':'',metrics:[],notes:[]};
+      try{
+        if(camp.group==='doitac'&&sub==='ftf')report.metrics=ftfMetrics(camp,trainer,data);
+        else if(camp.group==='doitac'&&['workshop','hub'].includes(sub))report.metrics=partnerMetrics(camp,trainer,data.values);
+        else if(camp.group==='noibo'&&sub==='pgsmaster')report.metrics=masterMetrics(camp,trainer,data.values);
+        else if(camp.group==='noibo'&&['cvtv','pgs3sao'].includes(sub))report.metrics=courseMetrics(camp,trainer,data.values);
+        else{
+          const values=copies.length>1?{...data.values,campaigns:data.values.campaigns.filter(c=>c.id===camp.id||!copies.some(x=>x.id===c.id))}:data.values;
+          const projected=await HomeCampaignDetail.progress(camp,trainer,values,data.frequency);
+          report.metrics=projected.metrics;
+          report.notes=projected.notes;
+          if(isFrequencyNoiboCampaign_(camp)){
+            const sale=saleMetric(camp,trainer,values);
+            if(sale)report.metrics.push(sale);
+          }
+        }
+      }catch{report.notes=['Chưa đọc được chỉ số của chiến dịch này.'];}
+      output.push(report);
+    }
+    return output;
+  }
+
+  const display=value=>number(value)===null?'—':format.format(Number(value));
+  function amount(item){
+    const percent=number(item.actual)!==null&&number(item.target)>0?pct(item.actual,item.target):null;
+    return `<span class="tkpi-amount"><strong>${display(item.actual)}</strong>${item.countOnly?'':`<span class="tkpi-target">/${display(item.target)}</span>`}</span>${percent===null?'':`<span class="tkpi-pct ${statusClass(percent).status}">${display(percent)}%</span>`}`;
+  }
+  function metricHtml(item){
+    return `<div class="tkpi-metric"><span class="tkpi-metric-name">${escapeHtml(item.label)}${item.scope?` <small class="tkpi-scope">${escapeHtml(item.scope)}</small>`:''}</span>${item.channels?item.channels.map(row=>`<div class="tkpi-value tkpi-channel"><span class="tkpi-channel-name">${escapeHtml(row.channel)}</span>${amount(row)}</div>`).join(''):`<div class="tkpi-value">${amount(item)}</div>`}</div>`;
+  }
+  function paint(items){
+    output.innerHTML=KPI_CATS.map(group=>{
+      const list=items.filter(r=>r.group===group.key);
+      if(!list.length)return '';
+      return `<section class="tkpi-group"><h3>${escapeHtml(group.label)}</h3>${list.map(r=>`<article class="tkpi-campaign ${r.sub==='ftf'?'tkpi-ftf':''}" data-trainer-kpi-campaign="${escapeHtml(r.id)}"><h4>${escapeHtml(r.name)}${r.scope?` <small class="tkpi-scope">${escapeHtml(r.scope)}</small>`:''}</h4>${r.metrics.length?`<div class="tkpi-metrics" style="--tkpi-columns:${Math.min(r.metrics.length,3)}">${r.metrics.map(metricHtml).join('')}</div>`:`<span class="tkpi-empty" title="${escapeHtml(r.notes.join(' '))}">Chưa có số liệu</span>`}</article>`).join('')}</section>`;
+    }).join('')||'<p class="tkpi-empty">Chưa có chiến dịch KPI trong tháng đang xem.</p>';
+  }
+  async function render(force=false){
+    if(!visible())return;
+    const request=++state.request,scope=owner(),month=currentMonth;
+    const people=scopes().slice().sort((a,b)=>String(a.region||'').localeCompare(String(b.region||''),'vi')||a.name.localeCompare(b.name,'vi'));
+    const trainer=people.find(t=>t.id===state.trainerId)||people[0];
+    selector.innerHTML=people.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} · ${escapeHtml(t.region)}</option>`).join('');
+    selector.disabled=people.length<=1;
+    authButton.hidden=true;
+    fitButton.disabled=true;
+    if(!trainer){status.textContent='Chưa xác định được Trainer của tài khoản.';output.replaceChildren();return;}
+    state.trainerId=trainer.id;
+    selector.value=trainer.id;
+    const still=()=>visible()&&request===state.request&&scope===owner()&&month===currentMonth&&state.trainerId===trainer.id;
+    status.textContent='Đang đọc tiến độ…';
+    output.replaceChildren();
+    try{
+      const data=await bundle(force);
+      if(!still())return;
+      if(!data){status.textContent='Chiến dịch vừa thay đổi. Anh bấm Làm mới để xem lại.';return;}
+      const items=await reports(data,trainer);
+      if(!still())return;
+      paint(items);
+      fitButton.disabled=!items.length;
+      status.textContent=data.needsAuth?data.frequency.frequencyFailure:'';
+      authButton.hidden=!data.needsAuth;
+    }catch(error){if(still())status.textContent=error.message||'Chưa đọc được tiến độ.';}
+  }
+  function refresh(){
+    nav.hidden=!allowed();
+    if(currentTabId_()!=='kpi')return;
+    const key=owner();
+    if(state.owner!==key){
+      state.owner=key;state.trainerId='';state.bundle=null;state.pending=null;state.serial++;
+      if(allowed()&&document.documentElement.classList.contains('mobile-layout')){nav.click();return;}
+    }
+    if(!allowed()&&selected()){document.querySelector('#tab-kpi [data-kpi=noibo]')?.click();return;}
+    if(visible())render(true);
+  }
+  function fitReport(){
+    if(!fit.open)return;
+    const frame=fitRows.parentElement;
+    fitRows.style.zoom='1';
+    const fullHeight=fitRows.getBoundingClientRect().height;
+    const scale=fullHeight?Math.min(1,Math.max(.65,(frame.clientHeight-2)/fullHeight)):1;
+    fitRows.style.zoom=String(scale);
+  }
+  selector.addEventListener('change',()=>{state.trainerId=selector.value;render();});
+  panel.querySelector('[data-trainer-kpi-reload]').addEventListener('click',()=>render(true));
+  fitButton.addEventListener('click',()=>{
+    if(!visible()||fitButton.disabled)return;
+    document.getElementById('trainerKpiFitTitle').textContent=(selector.selectedOptions[0]?.textContent||'Trainer')+' · '+monthLabel(currentMonth);
+    fitRows.replaceChildren(...Array.from(output.children,node=>node.cloneNode(true)));
+    fit.showModal();
+    requestAnimationFrame(fitReport);
+  });
+  window.addEventListener('resize',()=>{if(fit.open)requestAnimationFrame(fitReport);});
+  fit.addEventListener('close',()=>fitRows.replaceChildren());
+  authButton.addEventListener('click',async()=>{
+    const scope=owner(),month=currentMonth;
+    authButton.disabled=true;
+    try{await frequencyTargetToken_();if(visible()&&scope===owner()&&month===currentMonth)await render(true);}
+    catch(error){if(visible()&&scope===owner()&&month===currentMonth)status.textContent=error.message||'Chưa xác thực được Target.';}
+    finally{authButton.disabled=false;}
+  });
+  return {render,refresh};
+})();
+
 
 /* Home monthly campaign plan. Read-only: dates come exclusively from campaign names.
    Date arithmetic uses calendar days in Asia/Saigon, independent of the browser timezone. */
@@ -27848,6 +28119,203 @@ html.mobile-layout {
 }
 .mobile-layout #mainApp #tab-pgbuild {
   --pgb-mobile-control: var(--phone-filter-height);
+}
+</style>
+<style id="trainer-kpi-overview-20261220">
+#tab-kpi > .kpi-primary-nav:has(>[data-kpi=trainer]:not([hidden])) {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+#tab-kpi > .kpi-primary-nav > button[hidden],
+#trainerKpiAuthorize[hidden] { display: none!important; }
+.tkpi-panel { min-width: 0; }
+.tkpi-tools, .tkpi-caption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+}
+.tkpi-tools select {
+  flex: 0 1 340px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--text);
+  padding: 4px 7px;
+  font: inherit;
+}
+.tkpi-caption, .tkpi-status {
+  font-size: var(--cap);
+  color: var(--muted);
+  line-height: 1.3;
+  margin: 5px 0;
+}
+.tkpi-status:empty { display: none; }
+.tkpi-groups {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: start;
+  gap: 8px;
+}
+.tkpi-group {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 9px;
+}
+.tkpi-group > h3 {
+  background: var(--green-pale);
+  border-radius: 8px 8px 0 0;
+  color: var(--green-dark);
+  font-size: var(--body);
+  line-height: 1.25;
+  margin: 0;
+  padding: 4px 7px;
+}
+.tkpi-campaign {
+  display: grid;
+  grid-template-columns: minmax(0,.9fr) minmax(0,2fr);
+  gap: 4px 6px;
+  align-items: start;
+  min-width: 0;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--line);
+}
+.tkpi-campaign:last-child { border-bottom: 0; }
+.tkpi-campaign h4 {
+  margin: 0;
+  font-size: var(--cap);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.tkpi-scope {
+  color: var(--green-dark);
+  background: var(--green-pale);
+  font-size: .88em;
+  font-weight: 650;
+  padding-inline: 2px;
+  border-radius: 3px;
+}
+.tkpi-metrics {
+  display: grid;
+  grid-template-columns: repeat(var(--tkpi-columns,3),minmax(0,1fr));
+  gap: 4px 5px;
+  min-width: 0;
+}
+.tkpi-ftf { grid-template-columns: minmax(0,1fr); }
+.tkpi-metric {
+  min-width: 0;
+  font-size: var(--cap);
+  line-height: 1.23;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tkpi-metric-name { color: var(--muted); display: block; }
+.tkpi-value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1px 3px;
+  min-width: 0;
+}
+.tkpi-amount { min-width: 0; }
+.tkpi-target, .tkpi-channel-name { color: var(--muted); }
+.tkpi-channel-name, .tkpi-pct { font-size: var(--tag); font-weight: 650; }
+.tkpi-pct { white-space: nowrap; }
+.tkpi-empty { color: var(--muted); font-size: var(--cap); }
+.tkpi-fit {
+  width: min(1050px,calc(100% - 12px));
+  height: calc(100dvh - 12px);
+  max-width: calc(100% - 12px);
+  max-height: calc(100dvh - 12px);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
+.tkpi-fit[open] { display: flex; flex-direction: column; overflow: hidden; gap: 5px; }
+.tkpi-fit::backdrop { background: #16322666; }
+.tkpi-fit > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tkpi-fit > header h3 { margin: 0; font-size: var(--body); line-height: 1.25; }
+.tkpi-fit > header small { font-size: var(--tag); color: var(--muted); }
+.tkpi-fit > header form { margin: 0; }
+.tkpi-fit-frame { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; }
+
+.mobile-layout #tab-kpi:has(>#kpi-trainer.active) > #kpiCampaignContext { display: none; }
+.mobile-layout .tkpi-groups { grid-template-columns: minmax(0,1fr); gap: 5px; }
+.mobile-layout .tkpi-tools select {
+  flex: 1 1 140px;
+  min-height: var(--phone-filter-height);
+  font-size: var(--phone-table);
+}
+.mobile-layout :is(#trainerKpiRows,#trainerKpiFitRows) .tkpi-group > h3 { font-size: var(--phone-text)!important; }
+.mobile-layout :is(#trainerKpiRows,#trainerKpiFitRows) .tkpi-campaign h4 { font-size: var(--phone-caption); }
+.mobile-layout .tkpi-campaign { padding: 4px 6px; }
+.mobile-layout .tkpi-metric, .mobile-layout .tkpi-caption, .mobile-layout .tkpi-status { font-size: var(--phone-caption); }
+.mobile-layout .tkpi-pct, .mobile-layout .tkpi-channel-name { font-size: var(--phone-dense); }
+.mobile-layout .tkpi-ftf .tkpi-metrics {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+.mobile-layout #tab-kpi>.kpi-primary-nav>button svg { flex-basis: 11px; width: 11px; height: 11px; }
+
+/* Show complete values in the campaign tables as well as on the summary page. */
+.mobile-layout #tab-kpi .mobile-progress-table tr.mobile-inline-progress-row,
+.mobile-layout #tab-kpi #doitacProgressTableBox .mobile-progress-table tr.mobile-ftf-row {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: start;
+}
+.mobile-layout #tab-kpi .mobile-progress-table tr.mobile-inline-progress-row > td:not([data-mobile-progress-meta]),
+.mobile-layout #tab-kpi #doitacProgressTableBox .mobile-progress-table tr.mobile-ftf-row > td:not([data-mobile-progress-meta]) {
+  display: block;
+  grid-row: auto;
+  grid-column: auto;
+}
+.mobile-layout #tab-kpi .mobile-progress-table tr.mobile-inline-progress-row > td[data-mobile-progress-wide="1"] {
+  grid-column: 1/-1;
+}
+.mobile-layout #tab-kpi .mobile-progress-table tr.mobile-inline-progress-row > td[data-mobile-progress-primary],
+.mobile-layout #tab-kpi #doitacProgressTableBox .mobile-progress-table tr.mobile-ftf-row > td[data-mobile-ftf-channel] {
+  grid-column: 1/-1;
+  white-space: normal;
+}
+.mobile-layout #tab-kpi .mobile-inline-progress-row > td[data-mobile-progress-primary]::after {
+  content: attr(data-mobile-detail-title);
+}
+.mobile-layout #tab-kpi .mobile-progress-table tr.mobile-inline-progress-row > td[data-mobile-inline-bar]::before {
+  content: attr(data-mobile-progress-label);
+  text-align: left;
+  white-space: normal;
+}
+.mobile-layout #tab-kpi .mobile-inline-progress-row > td[data-mobile-inline-bar] > div > div,
+.mobile-layout #tab-kpi #doitacProgressTableBox .mobile-ftf-row > td > div {
+  height: auto!important;
+  min-height: 15px;
+}
+.mobile-layout #tab-kpi :is(.mobile-inline-progress-row .mobile-inline-bar-value,#doitacProgressTableBox .mobile-ftf-value) {
+  font-size: var(--phone-dense)!important;
+  text-align: center;
+  white-space: normal!important;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  min-height: 15px;
+  padding: 1px 2px;
+}
+.mobile-layout #tab-kpi :is(.mobile-inline-progress-row .mobile-inline-bar-value,#doitacProgressTableBox .mobile-ftf-value)::after {
+  content: none;
+}
+
+@media (max-width: 360px) {
+  .mobile-layout .tkpi-ftf .tkpi-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 </style>
 </body>
