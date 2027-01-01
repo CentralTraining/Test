@@ -6118,7 +6118,7 @@ const KPI_CATS=[{key:'noibo',label:'Nội bộ'},{key:'doitac',label:'Đối tá
    có tính năng này), campaignSubtype() sẽ tự map về loại mặc định tương ứng để không phá dữ liệu cũ. */
 const CAMPAIGN_SUBTYPE_OPTIONS = {
   noibo: [ {key:'pgsdev',label:'PGs Dev'}, {key:'workshop',label:'Workshop'}, {key:'testonline',label:'Test Online'}, {key:'tuvanai_checkshop',label:'Tư vấn AI & Check shop'}, {key:'cvtv',label:'CVTV'}, {key:'pgs3sao',label:'PGs 3★'}, {key:'pgsmaster',label:'PGs Master'} ],
-  doitac: [ {key:'ftf',label:'FTF'}, {key:'workshop',label:'Workshop/Hub'} ],
+  doitac: [ {key:'ftf',label:'FTF'}, {key:'workshop',label:'Workshop/Hub'}, {key:'dautruong',label:'Đấu Trường',targetOnly:true} ],
   truyenthong: [ {key:'noibo',label:'Nội bộ'}, {key:'doitac',label:'Đối tác'} ],
 };
 const CAMPAIGN_SUBTYPE_DEFAULT = { noibo:'pgsdev', doitac:'ftf', truyenthong:'noibo' };
@@ -13968,7 +13968,7 @@ let kpiSubtype = { noibo:'pgsdev', doitac:'ftf', truyenthong:'noibo' };
 function renderKpiCategory(catKey){
   const outerContainer=document.getElementById('kpi-'+catKey);
   let renderTask;
-  const subOptions = CAMPAIGN_SUBTYPE_OPTIONS[catKey]||[];
+  const subOptions = (CAMPAIGN_SUBTYPE_OPTIONS[catKey]||[]).filter(option=>!option.targetOnly);
   const activeSub = kpiSubtype[catKey] || CAMPAIGN_SUBTYPE_DEFAULT[catKey];
   const subnavHtml = subOptions.length>1
     ? `<div class="subnav kpi-subtype-nav" role="group" aria-label="Chọn hạng mục KPI">${subOptions.map(o=>`<button type="button" data-kpi-sub="${o.key}" class="${o.key===activeSub?'active':''}" aria-pressed="${o.key===activeSub}" aria-label="${escapeHtml(o.label)}" title="${escapeHtml(o.label)}"><span class="kpi-tab-label">${escapeHtml(o.label)}</span><span class="kpi-tab-short" aria-hidden="true">${escapeHtml(o.key==='tuvanai_checkshop'?'AI & Check shop':o.label)}</span></button>`).join('')}</div>`
@@ -19197,7 +19197,7 @@ function resetCampaignForm(){
 }
 document.getElementById('cancelEditCampaignBtn').addEventListener('click', resetCampaignForm);
 // Update the latest campaign list without replacing changes from another session.
-async function saveCampaignForm_(id, fields, original, account){
+async function saveCampaignForm_(id, fields, original, account, readFields=campaignFormFields_, checkContext=()=>{}){
   const url=SUPABASE_URL+'/rest/v1/'+SUPABASE_TABLE;
   const filter='key=eq.campaigns';
   const conflict='Danh sách chiến dịch vừa thay đổi. Vui lòng tải lại Dashboard để đối chiếu trước khi lưu.';
@@ -19211,8 +19211,9 @@ async function saveCampaignForm_(id, fields, original, account){
     list=stored?.value||[];
   }
   if(account!==session||!isAdmin())throw Error('Tài khoản đã thay đổi. Vui lòng mở lại mục Chiến dịch.');
+  checkContext();
   const previous=list.find(c=>c.id===id);
-  const previousFields=previous?JSON.stringify(campaignFormFields_(previous)):null;
+  const previousFields=previous?JSON.stringify(readFields(previous)):null;
   if(previousFields===JSON.stringify(fields))return list;
   if(original?previousFields!==JSON.stringify(original):previous)throw Error(conflict);
   const next=previous?list.map(c=>c.id===id?{...c,...fields}:c):[...list,{id,...fields}];
@@ -19261,6 +19262,7 @@ document.getElementById('addCampaignBtn').addEventListener('click', async event=
     campaigns=saved;
     resetCampaignForm();
     renderCampaignList();
+    populateTargetCampaignSelect();
     feedback(id?'Đã lưu chỉnh sửa.':'Đã thêm chiến dịch.','var(--green-ok)');
   }catch(error){
     if(account===session)feedback(error.message||'Chưa lưu được chiến dịch. Vui lòng thử lại.','var(--red)');
@@ -21092,6 +21094,157 @@ document.getElementById('testOnlineSaleTargetForm').addEventListener('submit',as
   }
 });
 
+const ARENA_TARGET_METRICS_=[
+  {key:'shop',label:'Target Shop'},
+  {key:'hr',label:'Target HR'},
+  {key:'matches',label:'Số trận đấu'},
+];
+let arenaTargetDraft_=null;
+let arenaTargetSaving_=false;
+
+function isArenaTargetCampaign_(camp){
+  return camp?.group==='doitac'&&campaignSubtype(camp)==='dautruong';
+}
+function arenaTargetFields_(camp){
+  return {month:camp.month,group:camp.group,subtype:campaignSubtype(camp),
+    arenaTargets:camp.arenaTargets??null,targetLocked:camp.targetLocked===true};
+}
+function arenaTargetDraftFor_(camp){
+  const original=arenaTargetFields_(camp),version=JSON.stringify(original);
+  if(arenaTargetDraft_?.id===camp.id&&arenaTargetDraft_.account===session&&arenaTargetDraft_.version===version)return arenaTargetDraft_;
+  // A campaign duplicated without targets must start empty, even when its metadata was copied.
+  const reset=camp.inheritance?.copiedSettings===false&&original.arenaTargets?.ownerCampaignId!==camp.id;
+  arenaTargetDraft_={id:camp.id,account:session,version,original,mode:'trainer',
+    locked:!reset&&original.targetLocked,
+    values:structuredClone(reset?{}:original.arenaTargets?.byTrainer||{})};
+  return arenaTargetDraft_;
+}
+function arenaTargetValue_(draft,id,key){
+  return Object.hasOwn(draft.values,id)?draft.values[id][key]??0:0;
+}
+function arenaTargetTotals_(trainers,draft){
+  return ARENA_TARGET_METRICS_.map(m=>trainers.reduce((sum,t)=>{
+    const value=arenaTargetValue_(draft,t.id,m.key);
+    return sum+(Number.isSafeInteger(value)&&value>=0?value:0);
+  },0));
+}
+function renderArenaTarget_(camp){
+  const draft=arenaTargetDraftFor_(camp);
+  const ctx=document.getElementById('targetCampaignContext');
+  const head=document.getElementById('targetTableThead'),body=document.getElementById('targetTableBody');
+  const mode=document.getElementById('targetDoitacViewModeSelect'),summary=document.getElementById('targetDoitacSummaryBox');
+  const save=document.getElementById('saveTargetBtn'),edit=document.getElementById('editTargetBtn');
+  const trainers=visibleTrainers(),regional=draft.mode==='region';
+  const canWrite=isAdmin()&&!monthLocked&&camp.month===currentMonth&&!arenaTargetSaving_;
+  const canEdit=canWrite&&!draft.locked;
+
+  document.getElementById('pgsMasterTargetBox')?.remove();
+  for(const id of ['ftfTargetSectionBox','workshopTargetSectionBox','partnerTrainingTargetSectionBox']){
+    const box=document.getElementById(id);
+    if(box){box.replaceChildren();box.style.display='none';}
+  }
+  ctx.innerHTML='<strong>'+escapeHtml(camp.name)+'</strong> · Đối tác · Đấu Trường · '+monthLabel(camp.month)+
+    (monthLocked?'<small style="display:block;">Tháng đã chốt.</small>':'');
+  document.getElementById('targetDoitacViewModeBox').style.display='';
+  mode.value=draft.mode;
+  mode.onchange=()=>{draft.mode=mode.value;renderArenaTarget_(camp);};
+  save.style.display=isAdmin()&&!draft.locked?'inline-block':'none';
+  edit.style.display=isAdmin()&&draft.locked?'inline-block':'none';
+  save.disabled=!canWrite;
+  edit.disabled=!canWrite;
+  head.innerHTML='<tr>'+(regional?'<th>Khu vực</th>':'<th>Trainer</th><th>Khu vực</th>')+
+    ARENA_TARGET_METRICS_.map(m=>'<th scope="col">'+m.label+'</th>').join('')+'</tr>';
+  const format=n=>n.toLocaleString('vi-VN');
+  const updateTotal=()=>{
+    const totals=arenaTargetTotals_(trainers,draft);
+    summary.textContent=ARENA_TARGET_METRICS_.map((m,i)=>m.label+' '+format(totals[i])).join(' · ');
+  };
+  if(regional){
+    const groups=new Map();
+    for(const t of trainers){
+      const name=t.region||'Chưa gán khu vực';
+      if(!groups.has(name))groups.set(name,[]);
+      groups.get(name).push(t);
+    }
+    body.innerHTML=[...groups].sort(([a],[b])=>a.localeCompare(b,'vi')).map(([area,members])=>
+      '<tr><td><strong>'+escapeHtml(area)+'</strong></td>'+
+      arenaTargetTotals_(members,draft).map(n=>'<td>'+format(n)+'</td>').join('')+'</tr>').join('');
+  }else{
+    body.innerHTML=trainers.map(t=>'<tr><td><strong>'+escapeHtml(t.name)+'</strong></td><td>'+escapeHtml(t.region||'—')+'</td>'+
+      ARENA_TARGET_METRICS_.map(m=>{
+        const raw=draft.values[t.id]?.[m.key],value=raw===null?'':arenaTargetValue_(draft,t.id,m.key);
+        return '<td><input type="number" min="0" step="1" inputmode="numeric" class="quick-num target-input"'+
+          ' data-arena-trainer="'+escapeHtml(t.id)+'" data-arena-metric="'+m.key+'" value="'+escapeHtml(String(value))+'"'+
+          ' aria-label="'+escapeHtml(m.label+' · '+t.name)+'" style="width:85px;max-width:100%;"'+(canEdit?'':' disabled')+'></td>';
+      }).join('')+'</tr>').join('');
+    for(const input of body.querySelectorAll('[data-arena-metric]')){
+      input.oninput=()=>{
+        const {arenaTrainer,arenaMetric}=input.dataset;
+        if(!Object.hasOwn(draft.values,arenaTrainer))draft.values[arenaTrainer]={};
+        draft.values[arenaTrainer][arenaMetric]=input.validity.valid?(input.value===''?0:input.valueAsNumber):null;
+        updateTotal();
+      };
+    }
+  }
+  if(!trainers.length)body.innerHTML='<tr><td class="empty" colspan="'+(regional?4:5)+'">Chưa có Trainer.</td></tr>';
+  updateTotal();
+}
+
+async function saveArenaTarget_(camp,unlock=false){
+  if(!isAdmin()||monthLocked||arenaTargetSaving_)return;
+  const draft=arenaTargetDraftFor_(camp),account=session;
+  const active=()=>account===session&&camp.month===currentMonth&&document.getElementById('targetCampaignSelect').value===camp.id;
+  if(!active()||draft.locked!==unlock)return;
+  const button=document.getElementById(unlock?'editTargetBtn':'saveTargetBtn'),msg=document.getElementById('targetSaveMsg');
+  const feedback=(text,error=false)=>{
+    if(!active())return;
+    msg.textContent=text;msg.style.display='block';msg.style.color=error?'var(--red)':'var(--green-ok)';
+  };
+  const values=structuredClone(draft.values);
+  if(!unlock){
+    for(const t of config.trainers){
+      for(const m of ARENA_TARGET_METRICS_){
+        const value=values[t.id]?.[m.key];
+        if(value!==undefined&&(!Number.isSafeInteger(value)||value<0)){
+          feedback(m.label+' của '+t.name+' phải là số nguyên không âm.',true);
+          return;
+        }
+      }
+    }
+  }
+  arenaTargetSaving_=true;
+  button.disabled=true;
+  let saved=false;
+  try{
+    const lockKey='monthLock:'+camp.month,locks=await dbGetMulti([lockKey]);
+    const checkContext=()=>{
+      if(!active()||monthLocked)throw Error('Tháng hoặc chiến dịch đã thay đổi. Hãy mở lại Target.');
+    };
+    checkContext();
+    if(!Object.hasOwn(locks,lockKey))throw Error('Chưa đọc được trạng thái khóa tháng. Vui lòng thử lại.');
+    if(locks[lockKey])throw Error('Tháng đã chốt. Hãy mở khóa tháng trước khi sửa Target.');
+    const fields={...draft.original,targetLocked:!unlock};
+    if(!unlock)fields.arenaTargets={ownerCampaignId:camp.id,byTrainer:values};
+    const next=await saveCampaignForm_(camp.id,fields,draft.original,account,arenaTargetFields_,checkContext);
+    if(account===session){
+      campaigns=next;
+      if(arenaTargetDraft_===draft)arenaTargetDraft_=null;
+      saved=true;
+    }
+  }catch(error){
+    feedback(error.message||'Chưa xác nhận được kết quả lưu Target Đấu Trường.',true);
+  }finally{
+    arenaTargetSaving_=false;
+    if(active()){
+      if(saved){
+        const fresh=campaigns.find(c=>c.id===camp.id);
+        if(fresh)renderArenaTarget_(fresh);
+        feedback(unlock?'Đã mở Sửa Target.':'Đã lưu Target Đấu Trường.');
+      }else button.disabled=false;
+    }
+  }
+}
+
 async function renderTargetTable(){
   const campId = document.getElementById('targetCampaignSelect').value;
   const camp = campaigns.find(c=>c.id===campId);
@@ -21130,6 +21283,7 @@ async function renderTargetTable(){
     }catch(error){workshopReadError=error.message;}
     if(!active())return;
   }
+  if(isArenaTargetCampaign_(camp)){renderArenaTarget_(camp);return;}
   if(camp.group==='doitac'&&sub==='ftf'){await renderFtfDemoTarget_(camp);return;}
   if(camp.group==='noibo' && sub==='pgsmaster'){ await renderPgsMasterTarget_(camp); return; }
   if(document.getElementById('pgsMasterTargetBox')) document.getElementById('pgsMasterTargetBox').remove();
@@ -21355,6 +21509,7 @@ document.getElementById('editTargetBtn').addEventListener('click', async ()=>{
   if(!isAdmin()||testOnlineSaleTargetSaving_) return;
   const camp = campaigns.find(c=>c.id===document.getElementById('targetCampaignSelect').value);
   if(!camp) return;
+  if(isArenaTargetCampaign_(camp)){await saveArenaTarget_(camp,true);return;}
   if(camp.group==='doitac'&&campaignSubtype(camp)==='ftf'){await editFtfDemoTarget_(camp);return;}
   if(isWorkshopNoiboTarget_(camp)&&(monthLocked||workshopTargetSaving_))return;
   if(isPartnerWorkshopTarget_(camp)&&(monthLocked||partnerWorkshopTargetBusy_))return;
@@ -21371,6 +21526,7 @@ document.getElementById('saveTargetBtn').addEventListener('click', async ()=>{
   const campId = document.getElementById('targetCampaignSelect').value;
   const camp = campaigns.find(c=>c.id===campId);
   if(!camp) return;
+  if(isArenaTargetCampaign_(camp)){await saveArenaTarget_(camp);return;}
   if(camp.group==='doitac'&&campaignSubtype(camp)==='ftf'){await saveFtfDemoTarget_(camp);return;}
   if(isWorkshopNoiboTarget_(camp)){await saveManualWorkshopTarget_(camp);return;}
   if(isPartnerWorkshopTarget_(camp)&&(monthLocked||partnerWorkshopTargetBusy_))return;
@@ -21634,6 +21790,7 @@ document.querySelectorAll('[data-set]').forEach(btn=>{
     group.querySelectorAll(':scope > .panel').forEach(p=>p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('panel-'+btn.dataset.set).classList.add('active');
+    if(btn.dataset.set==='set-target'&&isArenaTargetCampaign_(campaigns.find(c=>c.id===document.getElementById('targetCampaignSelect').value)))onTargetCampaignChange();
   });
 });
 /* Tag DATA — subnav 2 cấp (Nhóm lớn: Nhân sự/Kết quả KPI/Công cụ tự do, rồi Loại nhỏ bên trong).
